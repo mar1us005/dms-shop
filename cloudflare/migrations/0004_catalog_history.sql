@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS cf_catalog_versions (
+ id INTEGER PRIMARY KEY,
+ created TEXT NOT NULL,
+ actor TEXT NOT NULL,
+ revision INTEGER NOT NULL UNIQUE,
+ document TEXT NOT NULL
+);

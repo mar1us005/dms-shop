@@ -1,0 +1,36 @@
+const {spawn}=require('node:child_process');const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
+const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'demotrade-test-'));
+const child=spawn(process.execPath,['server.cjs'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'3099',DEMOTRADE_DB:path.join(folder,'test.sqlite')},stdio:['ignore','pipe','pipe']});
+const base='http://127.0.0.1:3099';
+(async()=>{try{await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(Error('Server exit '+code)));setTimeout(()=>reject(Error('Timeout')),10000).unref();});
+assert.equal((await fetch(base+'/api/admin/state')).status,401);
+assert.equal((await fetch(base+'/admin.html',{redirect:'manual'})).status,302);
+assert.equal((await(await fetch(base+'/api/auth/status')).json()).setupRequired,true);
+const credentials={username:'test.admin',password:'Test-only-password-12345'};
+const post=(route,body,cookie='')=>fetch(base+route,{method:'POST',headers:{'Content-Type':'application/json',Origin:base,Cookie:cookie},body:JSON.stringify(body)});
+assert.equal((await post('/api/auth/setup',{username:'test',password:'short'})).status,400);
+let r=await post('/api/auth/setup',credentials);assert.equal(r.status,201);let cookie=r.headers.get('set-cookie').split(';')[0];assert.ok(r.headers.get('set-cookie').includes('HttpOnly'));
+assert.equal((await post('/api/auth/setup',credentials)).status,409);
+assert.equal((await post('/api/auth/login',{...credentials,password:'Wrong-password-12345'})).status,401);
+r=await fetch(base+'/api/admin/state',{headers:{Cookie:cookie}});let state=await r.json();assert.equal(state.products.length,11);
+const put=s=>fetch(base+'/api/admin/state',{method:'PUT',headers:{'Content-Type':'application/json',Origin:base,Cookie:cookie},body:JSON.stringify(s)});
+const old=structuredClone(state);state.products[0].stockOwn=0;state.products[0].price=150;state.products[0].sale=100;state.products[1].published=false;r=await put(state);assert.equal(r.status,200);state=await r.json();assert.equal(state.revision,1);assert.ok(state.history[0].changes.length>=4);
+let catalog=await(await fetch(base+'/api/products')).json();assert.equal(catalog.products.length,10);assert.equal(catalog.products[0].stock,0);assert.equal(catalog.products[0].sale,100);assert.equal(catalog.history,undefined);
+assert.equal((await put(old)).status,409);
+for(const field of ['stockOwn','stockAccent'])for(const value of [-1,1.5,100000001,'5',null]){
+  const invalid=structuredClone(state);invalid.products[0][field]=value;
+  const response=await put(invalid);assert.equal(response.status,400,`${field}=${JSON.stringify(value)}`);
+  assert.match((await response.json()).error,/Stoc .* invalid/);
+}
+assert.equal((await(await fetch(base+'/api/admin/state',{headers:{Cookie:cookie}})).json()).revision,1);
+const bad=structuredClone(state);bad.products[1].code=bad.products[0].code;assert.equal((await put(bad)).status,400);
+assert.equal((await fetch(base+'/data/demotrade.sqlite')).status,404);assert.equal((await fetch(base+'/server.cjs')).status,404);assert.equal((await fetch(base+'/api/admin/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)})).status,401);
+assert.equal((await fetch(base+'/api/admin/state',{method:'PUT',headers:{'Content-Type':'application/json',Cookie:cookie,Origin:'http://untrusted.example'},body:JSON.stringify(state)})).status,403);
+assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/admin.html',{headers:{Cookie:cookie}})).status,200);
+assert.equal((await post('/api/auth/logout',{},cookie)).status,200);assert.equal((await fetch(base+'/api/admin/state',{headers:{Cookie:cookie}})).status,401);
+r=await post('/api/auth/login',credentials);assert.equal(r.status,200);cookie=r.headers.get('set-cookie').split(';')[0];
+const {DatabaseSync}=require('node:sqlite');const inspect=new DatabaseSync(path.join(folder,'test.sqlite'));const account=inspect.prepare('SELECT * FROM admin_users WHERE username=?').get(credentials.username);assert.notEqual(account.password_hash,credentials.password);assert.equal(account.password_hash.length,128);assert.equal(inspect.prepare('SELECT token_hash FROM admin_sessions').get().token_hash.length,64);
+inspect.prepare('UPDATE admin_sessions SET expires=0').run();assert.equal((await fetch(base+'/api/admin/state',{headers:{Cookie:cookie}})).status,401);inspect.close();
+for(let i=0;i<5;i++)assert.equal((await post('/api/auth/login',{...credentials,password:'Wrong-password-12345'})).status,401);assert.equal((await post('/api/auth/login',credentials)).status,429);
+console.log('PASS: autentificare, configurare unică, parolă greșită, sesiune expirată, deconectare, limită încercări, parolă derivată, catalog comun, publicare, preț redus, stoc zero, jurnal, revizii, validare și acces privat.');
+}finally{child.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

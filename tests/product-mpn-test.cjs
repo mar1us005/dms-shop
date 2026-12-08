@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {fill,fromAccent}=require('../src/product-mpn.cjs');
+assert.equal(fromAccent([{label:'Part Number',value:' MZ-V9P1T0BW '}],'OTHER'),'MZ-V9P1T0BW');
+assert.equal(fromAccent([],' ARTICLE '),'ARTICLE');
+assert.equal(fromAccent([{label:'Part Number',value:'A'},{label:'Part number',value:'B'}],'OTHER'),'');
+assert.equal(fromAccent([],'x'.repeat(201)),'');
+assert.equal(fromAccent([],'bad\ncode'),'');
+const p={mpn:'MANUAL',price:100,stock:2};assert.equal(fill(p,[],'SUPPLIER'),false);assert.equal(p.mpn,'MANUAL');
+const blank={price:100,stock:2};assert.equal(fill(blank,[],'CODE-1234'),true);assert.deepEqual(blank,{mpn:'CODE-1234',price:100,stock:2});assert.equal(fill(blank,[],'OTHER'),false);
+assert.equal(fill({assembly:{}},[],'CODE'),false);
+assert.ok(require('../src/competitor-discovery.cjs').identifiers({name:'Samsung SSD',mpn:'MZ-V9P1T0BW'}).includes('mzv9p1t0bw'));
+const nom=require('../src/nomenclator.cjs');
+const doc=nom.ensureDocument({revision:0,products:[{id:1,code:'TEST',name:'Test',spec:'',type:'gpu',price:100,sale:null,stock:1,published:false,mpn:' CODE-1234 '}]});
+assert.equal(nom.validateDocument(doc).products[0].mpn,'CODE-1234');
+doc.products[0].ean='4006381333931';assert.equal(nom.validateDocument(doc).products[0].ean,'4006381333931');doc.products[0].ean='4006381333932';assert.throws(()=>nom.validateDocument(doc),/EAN/);doc.products[0].ean='';
+doc.products[0].mpn=123;assert.throws(()=>nom.validateDocument(doc),/Cod producător/);
+console.log('PASS manufacturer code: Accent extraction, ambiguous values, manual preservation, validation and discovery identifiers');

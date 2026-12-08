@@ -1,0 +1,22 @@
+{
+  "name": "dms-demotrade",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Magazin DMS / DemoTrade, Node.js și SQLite",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "build:chrome": "node scripts/sync-storefront-chrome.cjs",
+    "pretest": "node scripts/sync-storefront-chrome.cjs --check",
+    "start": "node server.cjs",
+    "test": "node scripts/test.cjs",
+    "check": "node scripts/check.cjs && node scripts/check-docs.cjs",
+    "check:docs": "node scripts/check-docs.cjs",
+    "inventory": "node scripts/project-inventory.cjs docs/FILE-INVENTORY.json",
+    "optimize:png": "node scripts/optimize-png.cjs"
+  },
+  "dependencies": {
+    "pdfkit": "^0.17.2"
+  }
+}

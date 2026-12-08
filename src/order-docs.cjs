@@ -1,0 +1,46 @@
+'use strict';
+// Shared document data keeps the browser preview and downloaded/email PDFs in sync.
+const PAY_LABEL={mia:'MIA',efactura:'Transfer bancar',pending:'De stabilit',la_primire:'Numerar la primire'};
+const COMPANY={brand:'DMS',company:'„DemoTrade” SRL',idno:'1000000000088',vat:'0000000',legalAddress:'str. Exemplu 1',showroom:'str. Exemplu 1',phone:'+373 00 000 000',email:'office@example.com',secondaryEmail:'contact@example.com'};
+const PACKAGING='Păstrați ambalajele originale și elementele de protecție pe durata garanției, pentru transportarea în siguranță a produsului în cazul unei solicitări de garanție. Lipsa ambalajului original nu afectează drepturile legale ale consumatorului.';
+function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(n){return Number(n||0).toLocaleString('ro-MD',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function partyName(order){const c=order?.customer||{};return c.type==='juridica'&&c.company?c.company:c.name||'Client';}
+function formatDate(iso){if(!iso)return 'Nespecificată';const d=new Date(iso);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('ro-MD',{timeZone:'Europe/Chisinau',day:'2-digit',month:'long',year:'numeric'}).format(d):'Nespecificată';}
+function sellerFor(order){
+  const s=order.seller||{};
+  // Preserve genuine historical seller snapshots; replace only the application's demo identity.
+  if(!s.company||s.idno==='0000000000000'||s.company==='DMS Exemplu SRL')return {...COMPANY};
+  const demotrade=s.idno===COMPANY.idno||/demotrade/i.test(s.company);
+  return {...(demotrade?COMPANY:{}),...Object.fromEntries(Object.entries(s).filter(([,v])=>v!==''&&v!=null))};
+}
+function model(order,kind='confirmare',catalogById=new Map()){
+ const warranty=kind==='talon',s=sellerFor(order),c=order.customer||{};
+ const facts=[['Client',partyName(order)],['Telefon',c.phone||'—'],['Email',c.email||'—']];
+ if(c.type==='juridica')facts.push(['IDNO client',c.idno||'—'],['Adresă facturare',c.billingAddress||'—']);
+ const rows=(warranty?order.items||[]:order.cartLines||order.items||[]).map(item=>{
+  const serials=(Array.isArray(item.serials)?item.serials:[]).filter(Boolean).join('\n');
+  if(warranty){const months=require('./talon.cjs').warrantyLuni(item,catalogById.get(item.id));return [item.code||'—',item.name||'—',String(item.quantity||0),serials||'Nespecificată',months==='*'?'Nespecificată':`${months} luni`];}
+  const qty=Number(item.quantity)||0;return [item.code||'—',`${item.name||'—'}${serials?'\nSN: '+serials:''}`,String(qty),money(Number(item.unitBani||0)/100),money((item.lineTotalBani??Number(item.unitBani||0)*qty)/100)];
+ });
+ const contact=`${s.phone||''} • ${s.complaintsEmail||s.email||''}`;
+ const blocks=warranty?[
+  ['Predare și garanție',`Data predării: ${formatDate(order.deliveredAt)}\nGarant: ${s.company}\nTeritoriu: Republica Moldova`],
+  ['Cum soliciți garanția',`Contactează vânzătorul: ${contact}. Indică produsul, seria și defectul constatat. Prezintă bonul sau alt document care dovedește cumpărarea.`],
+  ['Drepturile consumatorului',c.type==='juridica'?'Pentru persoanele juridice se aplică termenii contractuali și dispozițiile legale relevante.':'Garanția comercială nu afectează drepturile legale ale consumatorului. Remediile pentru neconformitate se acordă în condițiile Legii nr. 105/2003.'],
+  ['Condiții de garanție',`${order.warrantyTerms||'Durata garanției comerciale este indicată pentru fiecare produs. Pentru condițiile comerciale specifice, consultați certificatul furnizat împreună cu produsul. Câmpurile nespecificate trebuie clarificate cu vânzătorul.'}\n\n${PACKAGING}`]
+ ]:[
+  ['Plată și livrare',`Plată: ${PAY_LABEL[order.payment]||order.payment||'De stabilit'}\n${order.delivery==='livrare'?'Livrare: '+(order.address||'Adresă de confirmat'):'Ridicare: '+(s.showroom||'De stabilit')}\nTermen: ${order.deliveryTerm||'Se confirmă cu operatorul'}${order.service==='assembly'?`\nServiciu: asamblare și testare PC, ${(order.assemblyFeeBani||0)/100} MDL`:''}`],
+  ['Reclamații și asistență',`Vânzător: ${s.company}\n${contact}${s.returnsAddress?'\nAdresă pentru reclamații și retur: '+s.returnsAddress:''}`],
+  ['Informații despre comandă',order.contractTerms||'Acest document prezintă produsele și valoarea comenzii. Nu atestă încasarea plății și nu înlocuiește documentul fiscal. Condițiile contractuale aplicabile trebuie comunicate împreună cu confirmarea.']
+ ];
+ return {kind,warranty,seller:s,id:String(order.id||''),title:warranty?'Talon de garanție':'Confirmare comandă',date:formatDate(order.created),facts,rows,headers:warranty?['Cod','Produs','Cant.','Număr de serie','Garanție comercială']:['Cod','Produs','Cant.','Preț / MDL','Total / MDL'],total:money(order.total),promotion:order.promotion?`Promocod ${order.promotion.code}: reducere inclusă ${money(order.promotion.discountBani/100)} MDL`:'',deliveryFee:money(Number(order.deliveryFeeBani||0)/100),blocks};
+}
+function html(m){
+ const e=escHtml,s=m.seller,lines=t=>e(t).replace(/\n/g,'<br>');
+ return `<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>${e(m.title)} ${e(m.id)}</title><style>
+ @page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:13px/1.5 Arial,sans-serif;color:#24232f;background:#f5f5f7;margin:0;padding:28px}.sheet{max-width:800px;margin:auto;background:white;padding:36px;border-radius:16px}.head{display:grid;grid-template-columns:150px 1fr;gap:24px;border-bottom:1px solid #dedee5;padding-bottom:22px}.logo{font-size:48px;font-weight:900;line-height:1}.logo span{color:#b22543}.brand-note{font-size:10px;margin-top:10px}.seller{font-size:11px;line-height:1.6}.heading{display:flex;align-items:center;gap:16px;margin:26px 0}.symbol{background:#fbecef;color:#b22543;border-radius:14px;padding:14px;font-size:26px}h1{font-size:26px;line-height:1.2;margin:0 0 8px}h2{font-size:13px;margin:0 0 10px}.muted{color:#666778}.facts,.block{background:#f5f5f7;border-radius:12px;padding:16px}.facts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px}.fact{min-width:140px;overflow-wrap:anywhere}.fact b{display:block;font-size:10px;color:#666778}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}th{background:#f3f3f6;text-align:left}td,th{padding:10px 8px;border-bottom:1px solid #e5e5eb;vertical-align:top;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}th:nth-child(1){width:14%}th:nth-child(2){width:36%}th:nth-child(3){width:8%}th:nth-child(4),th:nth-child(5){width:21%}.total{background:#fbecef;border-radius:0 0 12px 12px;padding:15px;text-align:right;font-size:21px;font-weight:bold;color:#b22543}.extras{font-size:11px;text-align:right;margin-top:10px}.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.block{break-inside:avoid;overflow-wrap:anywhere}.block:last-child:nth-child(odd){grid-column:1/-1}.notice{background:#fbecef;color:#9f203b}.footer{border-top:1px solid #dedee5;margin-top:24px;padding-top:12px;font-size:10px;color:#666778}@media print{body{padding:0;background:white}.sheet{padding:0;border-radius:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style></head><body><main class="sheet"><header class="head"><div><img class="logo-image" src="/assets/brand/dms-logo.png" alt="${e(s.brand||'DMS')}" style="display:block;width:140px;height:auto"><div class="brand-note">Brand al ${e(s.company)}</div></div><div class="seller"><strong>${e(s.company)}</strong><br>IDNO: ${e(s.idno)}${s.vat?' • TVA: '+e(s.vat):''}<br>Adresa juridică: ${e(s.legalAddress)}<br>Oficiu: ${e(s.showroom)}<br>${e(s.phone)} • ${e(s.email)}${s.secondaryEmail?'<br>'+e(s.secondaryEmail):''}</div></header><div class="heading"><div class="symbol">${m.warranty?'✓':'≡'}</div><div><h1>${e(m.title)}</h1><span class="muted">Nr. ${e(m.id)} • ${e(m.date)}</span></div></div><section class="facts">${m.facts.map(([k,v])=>`<div class="fact"><b>${e(k)}</b>${e(v)}</div>`).join('')}</section><table><thead><tr>${m.headers.map(h=>`<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${m.rows.map(row=>`<tr>${row.map(v=>`<td>${lines(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5">Fără produse</td></tr>'}</tbody></table>${!m.warranty?`<div class="extras">${e(m.promotion)}<br>Livrare: ${e(m.deliveryFee)} MDL</div><div class="total">TOTAL ${e(m.total)} MDL</div>`:''}<section class="blocks">${m.blocks.map(([title,body],i)=>`<div class="block ${m.warranty&&i===2?'notice':''}"><h2>${e(title)}</h2>${lines(body)}</div>`).join('')}</section><footer class="footer">${e(s.company)} • ${e(m.id)} • ${e(m.title)}</footer></main></body></html>`;
+}
+function exportConfirmName(order,ext='pdf'){const date=formatDate(order.created);const party=String(partyName(order)).replace(/[\u0000-\u001f<>:"/\\|?*]+/g,' ').trim()||'Client';return `${String(order.id).replace(/[\u0000-\u001f<>:"/\\|?*]+/g,' ')} - Confirmare - ${date} - ${party}.${ext}`;}
+module.exports={confirmHtml:o=>html(model(o)),warrantyHtml:(o,c)=>html(model(o,'talon',c)),confirmPdf:o=>require('./document-pdf.cjs')(model(o)),warrantyPdf:(o,c)=>require('./document-pdf.cjs')(model(o,'talon',c)),model,sellerFor,exportConfirmName,money};

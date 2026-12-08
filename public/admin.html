@@ -1,0 +1,1099 @@
+﻿<!doctype html>
+<html lang="ro">
+<head><link rel="stylesheet" href="dms-final.css?v=20261103-fixes1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMS — Administrare</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css?v=256">
+<link rel="stylesheet" href="product-images.css?v=3">
+<link rel="stylesheet" href="bundles.css?v=7">
+<link rel="stylesheet" href="home-design.css?v=reference-blocks-1">
+<link rel="stylesheet" href="platform.css">
+<script src="client-id.js?v=1"></script>
+<link rel="stylesheet" href="account.css"><link rel="stylesheet" href="pc-products.css">
+<link rel="stylesheet" href="admin-navigation.css?v=2"></head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" aria-label="Navigare administrare">
+    <a href="index.html" class="admin-sidebar-brand" aria-label="DMS — Magazin">
+      <img class="dms-logo" src="assets/campaigns/footer-logo.png" alt="DMS" width="160" height="40">
+    </a>
+    <p class="admin-sidebar-tag">Administrare <span>local</span></p>
+    <nav class="admin-side-nav">
+      <button type="button" class="admin-nav-item is-active" data-tab="orders" id="orders-tab">
+        <span class="admin-nav-ico" aria-hidden="true">1</span>
+        <span>Comenzi</span>
+      </button>
+
+      <button type="button" class="admin-nav-item" data-tab="prices">
+        <span class="admin-nav-ico" aria-hidden="true">2</span>
+        <span>Prețuri</span>
+      </button>
+
+      <details class="admin-nomenclator" id="admin-nomenclator">
+        <summary class="admin-nav-item" id="admin-nomenclator-toggle"><span class="admin-nav-ico" data-icon="nomenclator" aria-hidden="true"></span><span>Nomenclator</span><span class="admin-nav-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="admin-nomenclator-menu" aria-label="Nomenclator">
+      <button type="button" class="admin-nav-item" data-tab="catalog">
+        <span class="admin-nav-ico" aria-hidden="true">3</span>
+        <span>Produse</span>
+      </button>
+      <button type="button" class="admin-nav-item" data-tab="categories">
+        <span class="admin-nav-ico" aria-hidden="true">4</span>
+        <span>Categorii</span>
+      </button>
+      <button type="button" class="admin-nav-item" data-tab="specifications">
+        <span class="admin-nav-ico" aria-hidden="true">5</span>
+        <span>Specificații</span>
+      </button>
+
+      <button type="button" class="admin-nav-item" data-tab="bundles" id="bundles-tab">
+        <span class="admin-nav-ico" aria-hidden="true">6</span>
+        <span>Pachete</span>
+      </button>
+        </div>
+      </details>
+      <button type="button" class="admin-nav-item" data-tab="import">
+        <span class="admin-nav-ico" aria-hidden="true">7</span>
+        <span>Import stoc</span>
+      </button>
+      <button type="button" class="admin-nav-item" data-tab="chat" id="chat-tab">
+        <span class="admin-nav-ico" aria-hidden="true">8</span>
+        <span>Chat</span>
+        <span id="chat-nav-badge" class="admin-nav-badge" hidden></span>
+      </button>
+      <button type="button" class="admin-nav-item" data-tab="history">
+        <span class="admin-nav-ico" aria-hidden="true">9</span>
+        <span>Istoric operațiuni</span>
+      </button>
+      <button type="button" class="admin-nav-item" data-tab="settings">
+        <span class="admin-nav-ico admin-nav-ico-gear" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 15.52a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.4.34.64.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.24.12.5.02.64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        </span>
+        <span>Setări</span>
+      </button>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <a href="index.html" class="admin-foot-link" target="_blank" rel="noopener">
+        <span class="admin-foot-link-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </span>
+        <span>Vezi magazinul</span>
+      </a>
+      <details class="admin-account-menu">
+        <summary class="admin-session-card">
+        <div class="admin-session-user">
+          <span class="admin-session-avatar" id="admin-session-avatar" aria-hidden="true">?</span>
+          <div class="admin-session-copy">
+            <strong id="admin-session-name">—</strong>
+            <span id="admin-session-role">Cont</span>
+          </div>
+        </div>
+        <span class="admin-nav-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <button type="button" id="logout" class="admin-logout-btn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 7V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-2"/><path d="M15 12H3m0 0 3-3m-3 3 3 3"/></svg>
+          Deconectare
+        </button>
+      </details>
+      <p class="admin-sidebar-credit">Proiect realizat de Dicusara Marius</p>
+    </div>
+  </aside>
+
+  <div class="admin-workspace">
+    <header class="admin-topbar">
+      <button type="button" class="admin-menu-toggle" id="admin-menu-toggle" aria-label="Deschide meniul">Meniu</button>
+      <div class="admin-topbar-copy">
+        <span class="eyebrow" id="admin-eyebrow" hidden></span>
+        <h1 id="admin-page-title">Comenzi</h1>
+      </div>
+      <div class="admin-topbar-actions" id="admin-page-actions">
+        <button type="button" id="refresh-orders" class="button button-refresh admin-action" data-for="orders">Actualizează ↻</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <p class="admin-lead muted" id="admin-page-desc" hidden></p>
+      <div class="metrics" id="metrics" hidden></div>
+
+      <section id="orders-panel" class="panel">
+        <div class="orders-toolbar">
+          <div class="orders-toolbar-filters">
+          <label class="orders-search-label" for="orders-search">Caută o comandă
+          <input type="search" id="orders-search" placeholder="Caută după nr. comandă, client, telefon…" aria-label="Caută comenzi">
+          </label>
+          <label class="toolbar-filter">Status
+            <select id="orders-status-filter">
+              <option value="">Toate</option>
+              <option value="asteapta_plata">Așteaptă plata</option>
+              <option value="nou">Nou</option>
+              <option value="procesare">În procesare</option>
+              <option value="finalizat">Finalizat</option>
+              <option value="anulat">Anulat</option>
+            </select>
+          </label>
+          <div class="orders-date-filters" role="group" aria-label="Data plasării comenzii">
+            <label class="toolbar-filter" for="orders-date-from">De la
+              <input type="date" id="orders-date-from" aria-describedby="orders-date-error">
+            </label>
+            <label class="toolbar-filter" for="orders-date-to">Până la
+              <input type="date" id="orders-date-to" aria-describedby="orders-date-error">
+            </label>
+            <button type="button" class="orders-date-reset" id="orders-date-reset" hidden>Șterge intervalul</button>
+          </div>
+          </div>
+          <div class="orders-toolbar-actions">
+            <button type="button" class="button" id="order-create"><span aria-hidden="true">＋</span> Comandă nouă</button>
+            <button type="button" class="button button-secondary" id="orders-merge" disabled hidden>Cumulă selectate</button>
+          </div>
+          <p id="orders-date-error" role="alert" hidden>Data „Până la” trebuie să fie egală sau ulterioară datei „De la”.</p>
+        </div>
+        <div id="orders-merge-hint" class="orders-merge-hint" role="status" aria-live="polite" hidden>
+          <span id="orders-merge-hint-text"></span>
+          <button type="button" class="button button-secondary" id="orders-merge-clear">Golește selecția</button>
+        </div>
+        <div id="orders-notification" class="orders-notification" hidden>
+          <span class="orders-notification-icon" aria-hidden="true"></span>
+          <div><p id="orders-status" role="status" hidden></p><p id="orders-error" role="alert" hidden></p></div>
+          <button type="button" id="orders-notification-close" aria-label="Închide notificarea">×</button>
+        </div>
+        <div id="orders-workspace" class="orders-workspace">
+          <div class="orders-list-pane"><div id="orders-list" aria-label="Lista comenzilor"></div></div>
+          <section id="order-inspector" class="order-inspector" aria-label="Detalii comandă"></section>
+        </div>
+      </section>
+
+      <section id="prices-panel" class="panel" hidden>
+        <div class="prices-toolbar">
+          <input type="search" id="prices-search" placeholder="Caută după cod produs sau denumire" aria-label="Caută după cod produs sau denumire">
+          <label class="toolbar-filter">Categorie
+            <select id="prices-category-filter"><option value="">Toate</option></select>
+          </label>
+          <label class="toolbar-filter">Subcategorie
+            <select id="prices-subcategory-filter"><option value="">Toate</option></select>
+          </label>
+          <label class="toolbar-filter">Publicare
+            <select id="prices-published-filter">
+              <option value="">Toate</option>
+              <option value="yes">Publicate</option>
+              <option value="no">Nepublicate</option>
+            </select>
+          </label>
+          <label class="toolbar-filter">Reducere
+            <select id="prices-discount-filter">
+              <option value="">Toate</option>
+              <option value="with">Cu reducere</option>
+              <option value="without">Fără reducere</option>
+            </select>
+          </label>
+          <span id="prices-count" class="muted"></span>
+        </div>
+        <div class="prices-view-options" role="group" aria-label="Coloane prețuri">
+          <label><input type="checkbox" id="prices-show-cost" checked> Cost și câștig</label>
+          <label><input type="checkbox" id="prices-show-competitors" checked> Prețuri concurenți</label>
+          <span>Câștig = preț de vânzare − cost; procentul se raportează la cost.</span>
+        </div>
+        <nav class="prices-view-options" aria-label="Paginare prețuri"><button type="button" data-price-page="-1">Înapoi</button><span id="prices-page-status" role="status"></span><button type="button" data-price-page="1">Înainte</button></nav>
+        <div class="table-wrap prices-table-wrap hide-competitors">
+          <table class="prices-table">
+            <thead>
+              <tr>
+                <th class="price-code">Cod</th>
+                <th class="price-name">Denumire</th>
+                <th class="price-publish">Publicat</th>
+                <th class="price-publish">Nou</th>
+                <th class="price-publish">Alegere</th>
+                <th class="price-qty">La noi</th>
+                <th class="price-qty">Accent</th>
+                <th class="price-num">Preț</th>
+                <th class="price-num">Preț redus</th>
+                <th class="price-effect">Efect</th>
+                <th class="price-cost">Sinecost</th>
+                <th class="price-gain">Câștig</th>
+                <th class="price-competitor">Preț concurenți</th>
+                <th class="price-actions"></th>
+              </tr>
+            </thead>
+            <tbody id="prices-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="catalog-panel" class="panel" hidden>
+        <div class="catalog-toolbar">
+          <input type="search" id="admin-search" placeholder="Caută după cod sau denumire" aria-label="Caută după cod sau denumire">
+          <label class="toolbar-filter">Categorie
+            <select id="admin-category-filter"><option value="">Toate</option></select>
+          </label>
+          <label class="toolbar-filter">Subcategorie
+            <select id="admin-subcategory-filter"><option value="">Toate</option></select>
+          </label>
+          <label class="toolbar-filter">Specificații
+            <select id="admin-specs-filter">
+              <option value="">Toate</option>
+              <option value="yes">Completate</option>
+              <option value="no">Necompletate</option>
+            </select>
+          </label>
+          <button type="button" class="button" id="new-product">+ Produs nou</button>
+          <span id="catalog-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="catalog-products">
+            <thead>
+              <tr>
+                <th class="cat-code">Cod</th>
+                <th class="cat-accent">Cod Accent</th>
+                <th class="cat-name">Denumire</th>
+                <th class="cat-place">Categorie</th>
+                <th class="cat-place">Subcategorie</th>
+                <th class="cat-specs">Specificații</th>
+                <th class="cat-actions">Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="categories-panel" class="panel" hidden>
+        <div class="catalog-toolbar">
+          <input type="search" id="categories-search" placeholder="Caută categorie sau subcategorie" aria-label="Caută categorie sau subcategorie">
+          <span id="categories-count" class="muted"></span>
+          <button type="button" class="button" id="add-category">+ Categorie</button>
+        </div>
+        <div id="categories-list" class="cat-cards"></div>
+      </section>
+
+      <section id="specifications-panel" class="panel" hidden>
+        <div class="catalog-toolbar">
+          <input type="search" id="specifications-search" placeholder="Caută specificație sau valoare" aria-label="Caută specificație sau valoare">
+          <span id="specifications-count" class="muted"></span>
+          <button type="button" class="button" id="add-specification">+ Specificație</button>
+        </div>
+        <div id="specifications-list" class="cat-cards"></div>
+      </section>
+
+      <section id="bundles-panel" class="panel" hidden>
+        <div class="catalog-toolbar">
+          <input type="search" id="bundles-search" placeholder="Caută pachet sau produs" aria-label="Caută pachet sau produs">
+          <span id="bundles-count" class="muted"></span>
+          <button type="button" class="button" id="new-bundle">+ Pachet nou</button>
+        </div>
+        <div id="admin-bundles" class="cat-cards"></div>
+      </section>
+
+      <section id="import-panel" class="panel import-panel" hidden>
+        <div class="import-shell">
+          <div class="import-card">
+            <header class="import-card-head">
+              <div>
+                <h3>Sursa stocului</h3>
+              </div>
+            </header>
+            <div class="import-source" role="radiogroup" aria-label="Sursa stocului">
+              <label class="import-source-card is-on">
+                <input type="radio" name="import-source" value="own" checked>
+                <span>
+                  <strong>Stoc propriu</strong>
+                </span>
+              </label>
+              <label class="import-source-card">
+                <input type="radio" name="import-source" value="accent">
+                <span>
+                  <strong>Stoc Accent</strong>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="import-card">
+            <header class="import-card-head">
+              <div>
+                <h3>Fișier</h3>
+                <p class="import-card-desc">CSV, XLS sau XLSX · maximum 5 MB / 20.000 rânduri. Codurile care nu sunt în nomenclator sunt ignorate.</p>
+              </div>
+            </header>
+            <div class="import-layout">
+              <label class="upload" id="csv-upload">
+                <span class="upload-ico" aria-hidden="true">↑</span>
+                <span class="upload-title">Alege un fișier</span>
+                <span class="upload-meta" id="csv-file-name">Niciun fișier selectat</span>
+                <input type="file" id="csv-file" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+              </label>
+              <div class="import-side-fields">
+                <label id="sheet-label" hidden>Foaie de calcul<select id="sheet-select"></select></label>
+                <label id="usd-rate-label" hidden>Curs USD → MDL<input id="usd-rate" type="number" min="0.01" max="1000" step="0.0001" placeholder="ex. 17.45"></label>
+              </div>
+            </div>
+            <label class="import-check">
+              <input type="checkbox" id="zero-missing">
+              <span>
+                <strong>Inventar complet</strong>
+                <small>Pune 0 pe stocul acestei surse pentru produsele care lipsesc din fișier</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="import-actions">
+            <button id="preview-import" class="button" disabled>Verifică și previzualizează</button>
+            <button id="apply-import" class="button button-apply" disabled>Aplică actualizarea stocului</button>
+          </div>
+          <div id="import-status" role="status" class="import-status status"></div>
+          <div id="import-preview" class="import-preview"></div>
+        </div>
+      </section>
+
+      <section id="history-panel" class="panel history-panel" hidden>
+        <div class="history-shell">
+          <div class="history-stats" id="history-stats" aria-live="polite"></div>
+          <div class="history-filters" role="search" aria-label="Filtre istoric">
+            <div class="history-field history-field-user">
+              <span class="history-field-label">Utilizator</span>
+              <div class="history-combo" id="history-user-combo">
+                <button type="button" class="history-field-control history-combo-btn" id="history-user-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="history-user-menu">
+                  <svg class="history-field-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.2a6.5 6.5 0 0 1 13 0"/></svg>
+                  <span class="history-combo-value" id="history-user-label">Toți utilizatorii</span>
+                  <svg class="history-combo-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <input type="hidden" id="history-user-filter" value="">
+                <div class="history-menu" id="history-user-menu" role="listbox" hidden></div>
+              </div>
+            </div>
+            <div class="history-field history-field-date">
+              <span class="history-field-label">De la</span>
+              <div class="history-combo" data-history-date="from">
+                <button type="button" class="history-field-control history-combo-btn" id="history-date-from-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-cal-from">
+                  <svg class="history-field-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                  <span class="history-combo-value" id="history-date-from-text" data-empty>Alege data</span>
+                </button>
+                <input type="hidden" id="history-date-from" value="">
+                <div class="history-cal" id="history-cal-from" hidden></div>
+              </div>
+            </div>
+            <div class="history-field history-field-date">
+              <span class="history-field-label">Până la</span>
+              <div class="history-combo" data-history-date="to">
+                <button type="button" class="history-field-control history-combo-btn" id="history-date-to-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="history-cal-to">
+                  <svg class="history-field-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                  <span class="history-combo-value" id="history-date-to-text" data-empty>Alege data</span>
+                </button>
+                <input type="hidden" id="history-date-to" value="">
+                <div class="history-cal" id="history-cal-to" hidden></div>
+              </div>
+            </div>
+            <div class="history-presets" role="group" aria-label="Perioade rapide">
+              <button type="button" class="history-chip" data-history-range="today">Azi</button>
+              <button type="button" class="history-chip" data-history-range="7">7 zile</button>
+              <button type="button" class="history-chip" data-history-range="30">30 zile</button>
+            </div>
+            <a id="history-audit-export" href="/api/admin/audit-export" download hidden>Exportă arhiva de audit</a>
+            <button type="button" class="history-clear-all" id="history-clear-all" hidden>Golește istoricul vizibil</button>
+            <button type="button" class="history-reset" id="history-filters-reset" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h12a4 4 0 0 1 0 8H8"/><path d="M8 4 4 7l4 3"/></svg>
+              Resetează
+            </button>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </div>
+      </section>
+
+      <section id="chat-panel" class="panel" hidden>
+        <header class="chat-admin-head">
+          <p class="chat-kicker">Contact</p>
+          <h2>Chat</h2>
+        </header>
+        <nav class="chat-subnav" aria-label="Secțiuni chat">
+          <button type="button" class="chat-subnav-item is-active" data-chat-tab="live">Chat live <span id="chat-live-badge" class="chat-badge" hidden></span></button>
+          <button type="button" class="chat-subnav-item" data-chat-tab="calls">Solicitări apel <span id="chat-calls-badge" class="chat-badge" hidden></span></button>
+          <button type="button" class="chat-subnav-item" data-chat-tab="phone">Setări număr</button>
+        </nav>
+        <div class="chat-admin">
+          <section class="chat-online" data-chat-panel="live">
+            <div class="chat-online-grid">
+              <div id="chat-threads" class="chat-threads"></div>
+              <div id="chat-log" class="chat-log" hidden></div>
+            </div>
+          </section>
+          <section class="chat-block" data-chat-panel="calls" hidden>
+            <div id="chat-calls" class="chat-list"></div>
+          </section>
+          <form id="chat-settings" class="chat-settings" data-chat-panel="phone" hidden>
+            <div class="chat-settings-copy">
+              <h3>Număr și canale</h3>
+            </div>
+            <label class="chat-phone">Telefon<input name="phone" maxlength="40" placeholder="+373 69 000 000" autocomplete="tel"></label>
+            <div class="chat-toggles">
+              <label class="chat-toggle"><input type="checkbox" name="telegram" checked><span>Telegram</span></label>
+              <label class="chat-toggle"><input type="checkbox" name="whatsapp" checked><span>WhatsApp</span></label>
+              <label class="chat-toggle"><input type="checkbox" name="viber" checked><span>Viber</span></label>
+            </div>
+            <div class="chat-settings-save">
+              <button type="submit" class="button">Salvează</button>
+              <p id="chat-settings-status" role="status"></p>
+            </div>
+          </form>
+        </div>
+        <form id="chat-order" class="chat-order" hidden>
+          <header class="chat-order-head"><div class="chat-order-title"><h3 data-order-title>Comandă din contact</h3><p class="chat-order-lock" data-order-lock hidden>Cash la primire</p></div><button type="button" data-order-close>Închide</button></header>
+          <div class="chat-order-grid">
+            <label><span class="chat-field-label">Nume</span><input name="name" required maxlength="150"></label>
+            <label><span class="chat-field-label">Telefon</span><input name="phone" required maxlength="30"></label>
+            <label><span class="chat-field-label">Email <em data-email-hint>opțional</em></span><input name="email" maxlength="180" autocomplete="email"></label>
+            <label data-order-payment><span class="chat-field-label">Plată</span>
+              <select name="payment">
+                <option value="la_primire">Cash la primire</option>
+                <option value="mia">MIA</option>
+              </select>
+            </label>
+          </div>
+          <div class="chat-order-products-head">
+            <div>
+              <h3>Produse</h3>
+              <p id="chat-order-count">Niciun produs adăugat.</p>
+            </div>
+            <button type="button" class="spec-add-btn" id="chat-product-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-product-picker" title="Adaugă produs">+</button>
+          </div>
+          <ul id="chat-order-lines" class="chat-order-lines"></ul>
+          <p id="chat-order-error" class="chat-close-error" hidden></p>
+          <div id="chat-order-ask" class="chat-confirm" hidden>
+            <div class="chat-confirm-copy"><strong>Creezi comanda?</strong><p id="chat-order-ask-text"></p></div>
+            <div class="chat-confirm-actions"><button type="button" data-order-ask-cancel>Renunță</button><button type="button" data-order-go>Confirmă comanda</button></div>
+          </div>
+          <div class="chat-confirm-actions" id="chat-order-submit-row"><button type="button" data-order-close>Renunță</button><button type="submit" class="button">Creează comanda</button></div>
+        </form>
+        <div id="chat-product-picker" class="spec-picker" hidden>
+          <div class="spec-picker-card" role="dialog" aria-modal="true" aria-labelledby="chat-product-heading">
+            <header class="spec-picker-head">
+              <div>
+                <h3 id="chat-product-heading">Adaugă produs</h3>
+              </div>
+              <button type="button" class="spec-picker-close" id="chat-product-close" aria-label="Închide">×</button>
+            </header>
+            <input type="search" id="chat-product-search" placeholder="Caută produs sau cod" autocomplete="off">
+            <div class="chat-product-table">
+              <div class="chat-product-head" aria-hidden="true"><span>Produs</span><span>Pe site</span><span>Sinecost</span><span>Câștig</span><span></span></div>
+              <div id="chat-product-list" class="spec-picker-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-panel" class="panel" hidden>
+        <nav class="settings-nav" aria-label="Secțiuni setări">
+          <button type="button" class="settings-nav-item is-active" data-settings="specs">Specificații pe subcategorii</button>
+          <button type="button" class="settings-nav-item" data-settings="design">Design</button>
+          <button type="button" class="settings-nav-item" data-settings="i18n">Traduceri RO / RU</button>
+          <button type="button" class="settings-nav-item" data-settings="company">Datele firmei</button>
+          <button type="button" class="settings-nav-item" data-settings="mail">Email și documente</button>
+          <button type="button" class="settings-nav-item" data-settings="competitors">Actualizare concurenți</button>
+          <button type="button" class="settings-nav-item" data-settings="platform">Platformă</button>
+          <button type="button" class="settings-nav-item" data-settings="partners">Parteneri și promocoduri</button>
+          <button type="button" class="settings-nav-item" data-settings="customers">Clienți și B2B</button>
+          <button type="button" class="settings-nav-item" data-settings="configurator">Configurator</button>
+          <button type="button" class="settings-nav-item" data-settings="users">Utilizatori</button>
+          <button type="button" class="settings-nav-item" data-settings="operations">Operare și conținut</button>
+        </nav>
+        <div class="settings-section" data-settings-panel="competitors" hidden>
+          <section class="panel">
+            <h2>Actualizarea ofertelor concurenților</h2>
+            <p class="muted">Sistemul caută ofertele după cod producător / EAN sau identificatorul exact din model. Minimul exclude ofertele nevalidate, neidentificate exact sau mai vechi de 48 ore. Prețurile noastre rămân neschimbate. O verificare restantă se execută la repornirea serverului.</p>
+            <form id="competitor-schedule-form">
+              <label class="check"><input type="checkbox" name="enabled"> Activează actualizarea automată</label>
+              <label class="check"><input type="checkbox" name="includeSupplemental" checked> Actualizează și ofertele suplimentare (debifează pentru funcționare exclusiv directă)</label>
+              <div class="form-grid">
+                <label>Programare<select name="mode"><option value="daily">Zilnic la o oră aleasă</option><option value="interval">La un interval de ore</option></select></label>
+                <label data-schedule-time>Ora Moldovei (Europe/Chisinau)<input name="time" type="time" value="08:00" required></label>
+                <label data-schedule-hours hidden>Interval, ore<input name="hours" type="number" min="1" max="168" value="24" required></label>
+              </div>
+              <button type="submit" class="button">Salvează programarea</button>
+            </form>
+            <p id="competitor-schedule-status" role="status"></p>
+            <div id="competitor-schedule-summary" class="muted"></div>
+            <button type="button" id="competitor-schedule-reload" class="button button-secondary">Reîncarcă starea</button>
+          </section>
+        </div>
+        <div class="settings-section" data-settings-panel="mail" hidden>
+          <section class="admin-mail-settings-card" aria-labelledby="admin-mail-title">
+            <div>
+              <span class="eyebrow">COMUNICARE CU CLIENȚII</span>
+              <h2 id="admin-mail-title">Email și documente</h2>
+              <p>Configurează serverul SMTP și adresa expeditorului pentru trimiterea confirmărilor și taloanelor de garanție.</p>
+              <p class="muted">Documentele se trimit din fiecare comandă, prin butonul „Email”.</p>
+            </div>
+            <button type="button" class="button" id="orders-mail-settings" title="Setări SMTP pentru trimiterea documentelor">Configurează emailul</button>
+          </section>
+        </div>
+        <div class="settings-section" data-settings-panel="operations" hidden><div id="operations-editor"></div></div>
+        <div class="settings-section" data-settings-panel="company" hidden><div id="company-editor"></div></div>
+        <div class="settings-section" data-settings-panel="platform" hidden><div id="platform-editor" class="platform-editor"></div></div>
+        <div class="settings-section" data-settings-panel="partners" hidden><div id="partners-editor" class="platform-editor"></div></div>
+        <div class="settings-section" data-settings-panel="specs">
+          <div class="spec-settings-layout">
+            <nav id="spec-settings-subs" class="spec-settings-subs" aria-label="Subcategorii"></nav>
+            <div class="spec-settings-pane">
+              <header class="spec-settings-pane-head">
+                <div>
+                  <h3 id="spec-settings-title">Alege o subcategorie</h3>
+                  <p class="spec-settings-count" id="spec-settings-count"></p>
+                </div>
+                <button type="button" class="spec-add-btn" id="spec-add-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="spec-picker" title="Adaugă specificație">+</button>
+              </header>
+              <div id="catalog-template-editor" hidden></div>
+              <details id="spec-assignment-details" open><summary>Asocieri de specificații și valori multiple</summary><div id="spec-settings-specs" class="spec-assigned-list"></div></details>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-panel="i18n" hidden><div id="i18n-editor"></div></div>
+        <div class="settings-section" data-settings-panel="design" hidden>
+          <div class="design-panel">
+            <header class="design-toolbar">
+              <div class="design-intro">
+                <p class="design-intro-kicker">Homepage</p>
+                <h2 class="design-intro-title">Design banere</h2>
+              </div>
+              <button type="button" class="button" id="design-save">Salvează</button>
+            </header>
+            <div id="design-editor" class="design-editor"></div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-panel="configurator" hidden>
+          <div class="cfg-panel">
+            <header class="cfg-panel-intro">
+              <p class="cfg-panel-kicker">Compatibilitate</p>
+              <h2 class="cfg-panel-title">Configurator</h2>
+            </header>
+          <div id="cfg-warnings" class="cfg-warnings" hidden></div>
+          <section class="cfg-sheet">
+            <div class="cfg-sheet-toolbar">
+              <div>
+                <p class="cfg-sheet-kicker">1 · Ordine</p>
+                <h3>Pași</h3>
+                <p class="spec-settings-count" id="cfg-steps-count"></p>
+              </div>
+            </div>
+            <div class="cfg-sheet-scroll">
+              <table class="cfg-grid" id="cfg-steps-table">
+                <thead>
+                  <tr>
+                    <th class="cfg-col-num">#</th>
+                    <th class="cfg-col-drag"></th>
+                    <th>Nume afișat</th>
+                    <th>Subcategorie</th>
+                    <th class="cfg-col-tip">Tip</th>
+                    <th>Legături</th>
+                    <th class="cfg-col-act"></th>
+                  </tr>
+                </thead>
+                <tbody id="cfg-steps"></tbody>
+                <tfoot>
+                  <tr class="cfg-grid-add" id="cfg-add-step-row">
+                    <td class="cfg-col-num">+</td>
+                    <td></td>
+                    <td><input type="text" id="cfg-add-name" placeholder="Nume pas" maxlength="80" autocomplete="off"></td>
+                    <td><select id="cfg-add-sub" aria-label="Subcategorie"></select></td>
+                    <td>
+                      <select id="cfg-add-req" aria-label="Tip pas">
+                        <option value="1">Obligatoriu</option>
+                        <option value="0">Opțional</option>
+                      </select>
+                    </td>
+                    <td class="cfg-muted">rând nou</td>
+                    <td><button type="button" class="cfg-cell-btn cfg-cell-btn-primary" id="cfg-add-step-btn">Adaugă</button></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+
+          <section class="cfg-sheet">
+            <div class="cfg-sheet-toolbar">
+              <div>
+                <p class="cfg-sheet-kicker">2 · Reguli</p>
+                <h3>Legături</h3>
+                <p class="spec-settings-count" id="cfg-matches-count"></p>
+              </div>
+              <div class="cfg-sheet-actions">
+                <button type="button" class="cfg-cell-btn" id="cfg-add-all-suggestions" hidden>Adaugă toate recomandările</button>
+                <button type="button" class="cfg-cell-btn cfg-cell-btn-primary" id="cfg-add-match">+ Legătură</button>
+              </div>
+            </div>
+            <div id="cfg-suggestions-wrap" class="cfg-suggest-bar" hidden>
+              <p class="cfg-suggest-label" id="cfg-suggestions-label">Recomandări</p>
+              <div id="cfg-suggestions" class="cfg-suggest-bar-list"></div>
+            </div>
+            <div class="cfg-sheet-scroll">
+              <table class="cfg-grid" id="cfg-matches-table">
+                <thead>
+                  <tr>
+                    <th class="cfg-col-num">#</th>
+                    <th>Specificație</th>
+                    <th>De la</th>
+                    <th>Către</th>
+                    <th class="cfg-col-rule">Regulă</th>
+                    <th class="cfg-col-formula">Formulă</th>
+                    <th class="cfg-col-act"></th>
+                  </tr>
+                </thead>
+                <tbody id="cfg-matches"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="cfg-sheet cfg-sheet-matrix">
+            <div class="cfg-sheet-toolbar">
+              <div>
+                <p class="cfg-sheet-kicker">3 · Vedere rapidă</p>
+                <h3>Matrice compatibilitate</h3>
+                <p class="spec-settings-count" id="cfg-matrix-count"></p>
+              </div>
+            </div>
+            <div class="cfg-sheet-scroll" id="cfg-matrix-wrap"></div>
+          </section>
+
+          <section class="cfg-preview" aria-label="Previzualizare magazin">
+            <div class="cfg-preview-head">
+              <p class="cfg-preview-label">Previzualizare magazin</p>
+              <p class="cfg-preview-hint">Ordinea pașilor așa cum o vede clientul</p>
+            </div>
+            <ol id="cfg-preview-list" class="cfg-preview-list"></ol>
+          </section>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-panel="users" hidden>
+          <div class="users-panel">
+            <header class="users-toolbar">
+              <div class="users-intro">
+                <p class="users-intro-kicker">Acces administrare</p>
+                <h2 class="users-intro-title" id="users-list-title">Utilizatori</h2>
+              </div>
+              <div class="users-toolbar-actions">
+                <span class="users-count" id="users-count" hidden></span>
+                <button type="button" class="button users-create-btn" id="users-create-open" hidden>Creează utilizator</button>
+              </div>
+            </header>
+
+            <div class="users-card users-card-self" id="users-self-card" hidden>
+              <div class="users-card-head">
+                <div>
+                  <p class="users-card-kicker">Profil</p>
+                  <h3>Contul meu</h3>
+                </div>
+              </div>
+              <form id="users-self-form" class="users-form users-form-self">
+                <label class="users-field">
+                  <span>Login</span>
+                  <input id="users-self-name" name="username" required minlength="3" maxlength="100" pattern="[a-zA-Z0-9._@\-]{3,100}" autocomplete="username">
+                </label>
+                <label class="users-field">
+                  <span>Parolă nouă</span>
+                  <input id="users-self-pass" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Lasă gol ca să nu schimbi">
+                </label>
+                <div class="users-form-actions">
+                  <button type="submit" class="button">Salvează</button>
+                </div>
+              </form>
+              <p id="users-self-error" role="status"></p>
+            </div>
+
+            <ul id="users-list" class="users-grid"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog id="edit-dialog" class="product-dialog">
+  <form id="product-form">
+    <header class="product-editor-bar">
+      <h2 id="editor-title">Editează produsul</h2>
+      <button type="submit" class="button product-editor-save" disabled>Salvează</button>
+      <button type="button" class="close" id="close-editor" aria-label="Închide">×</button>
+    </header>
+    <div class="product-editor-body">
+    <input type="hidden" id="edit-id">
+    <input type="hidden" id="edit-type" value="gpu">
+
+    <section class="product-image-editor" id="product-gallery-section">
+      <div class="gallery-head">
+        <h3>Galeria produsului</h3>
+        <span id="gallery-count" class="muted">0 / 10</span>
+      </div>
+      <div class="gallery-stage">
+        <div id="product-image-preview" class="product-image-preview"></div>
+      </div>
+      <div id="product-image-gallery" class="image-gallery"></div>
+      <label class="gallery-drop" id="gallery-drop">
+        <input type="file" id="product-image-file" accept="image/png,image/jpeg,image/webp" multiple>
+        <span class="gallery-drop-title">Adaugă fotografii</span>
+      </label>
+      <p id="product-image-status" role="status"></p>
+    </section>
+
+    <section class="product-identity">
+      <p class="product-identity-kicker">Entitate produs</p>
+      <div class="product-identity-grid">
+        <label>Cod intern<input id="edit-code" required maxlength="80" autocomplete="off"></label>
+        <label>Cod producător (MPN / P/N)<input id="edit-mpn" maxlength="200" placeholder="Ex.: MZ-V9P1T0BW" autocomplete="off"><small>Folosit la identificarea ofertelor concurenților. Poate fi corectat manual.</small></label>
+        <label>EAN / GTIN<input id="edit-ean" maxlength="14" inputmode="numeric" placeholder="Codul de bare, dacă este disponibil" autocomplete="off"><small>Opțional. Se verifică și cifra de control.</small></label>
+        <label>Cod Accent<input id="edit-accent-code" maxlength="80" placeholder="P/N" autocomplete="off"></label>
+        <label>ID unic Accent<input id="edit-accent-id" type="number" min="1" step="1" placeholder="Ex.: 103317"><small>Copiat din previzualizarea Accent. Gol = asociere inițială după P/N.</small></label>
+        <label>Garanție (luni)<input id="edit-warranty" type="number" min="0" max="1200" step="1" placeholder="24" value="24">
+          <small class="muted">Gol = * pe talon</small>
+        </label>
+        <div id="edit-accent-supplier" class="full accent-product-data"></div>
+        <label class="full">Denumire<input id="edit-name" required maxlength="180"></label>
+        <div class="product-identity-place full">
+          <label>Categorie<select id="edit-category" required><option value="">Alege categoria</option></select></label>
+          <label>Subcategorie<select id="edit-subcategory" required><option value="">Alege subcategoria</option></select></label>
+        </div>
+      </div>
+    </section>
+
+    <div class="form-grid">
+      <div class="full nom-product-specs">
+        <p class="product-identity-kicker">Specificații nomenclator</p>
+        <div id="edit-spec-values"></div>
+      </div>
+    </div>
+    <p id="edit-error" role="alert"></p>
+    </div>
+  </form>
+</dialog>
+<dialog id="bundle-dialog" class="product-dialog bundle-dialog">
+  <form id="bundle-form">
+    <header class="product-editor-bar">
+      <h2 id="bundle-title">Pachet nou</h2>
+      <button type="submit" class="button product-editor-save" id="save-bundle" disabled>Salvează</button>
+      <button type="button" class="close" id="close-bundle" aria-label="Închide">×</button>
+    </header>
+    <div class="product-editor-body">
+      <input id="bundle-id" type="hidden">
+      <label class="bundle-name-field">Denumire pachet<input id="bundle-name" required minlength="3" maxlength="180" autocomplete="off" placeholder="ex. PC de birou cu cadou"></label>
+      <div class="bundle-parts-pane">
+        <header class="bundle-parts-pane-head">
+          <div>
+            <h3>Produse în pachet</h3>
+            <p class="spec-settings-count" id="bundle-parts-count"></p>
+          </div>
+          <button type="button" class="spec-add-btn" id="bundle-product-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="bundle-picker" title="Adaugă produs">+</button>
+        </header>
+        <div id="bundle-parts" class="bundle-assigned-list"></div>
+      </div>
+      <p id="bundle-error" role="status"></p>
+    </div>
+    <footer class="bundle-editor-foot" aria-label="Totaluri pachet">
+      <div id="bundle-totals" class="bundle-totals">
+        <div><span>Cost total</span><strong id="bundle-total-cost">—</strong></div>
+        <div><span>Câștig total</span><strong id="bundle-total-gain">—</strong></div>
+        <div><span>Preț total</span><strong id="bundle-total-price">—</strong></div>
+      </div>
+    </footer>
+  </form>
+  <div id="bundle-picker" class="spec-picker bundle-picker" hidden>
+    <div class="spec-picker-card" role="dialog" aria-modal="true" aria-labelledby="bundle-picker-heading">
+      <header class="spec-picker-head">
+        <div>
+          <h3 id="bundle-picker-heading">Adaugă produs</h3>
+          <p>Caută și apasă + pe fiecare produs din pachet.</p>
+        </div>
+        <button type="button" class="spec-picker-close" id="bundle-picker-close" aria-label="Închide">×</button>
+      </header>
+      <input type="search" id="bundle-picker-search" placeholder="Caută după denumire sau cod" autocomplete="off">
+      <div id="bundle-picker-list" class="spec-picker-list"></div>
+    </div>
+  </div>
+</dialog>
+<div id="spec-picker" class="spec-picker" hidden>
+  <div class="spec-picker-card" role="dialog" aria-modal="true" aria-labelledby="spec-picker-heading">
+    <header class="spec-picker-head">
+      <div>
+        <h3 id="spec-picker-heading">Adaugă specificație</h3>
+        <p>Caută și apasă + pe fiecare specificație de care ai nevoie.</p>
+      </div>
+      <button type="button" class="spec-picker-close" id="spec-picker-close" aria-label="Închide">×</button>
+    </header>
+    <input type="search" id="spec-picker-search" placeholder="Caută specificație" autocomplete="off">
+    <div id="spec-picker-list" class="spec-picker-list"></div>
+  </div>
+</div>
+<dialog id="cfg-match-dialog" class="confirm-dialog prompt-dialog cfg-match-dialog" aria-labelledby="cfg-match-title">
+  <p class="confirm-dialog-kicker">Configurator</p>
+  <h2 id="cfg-match-title">Legătură nouă</h2>
+  <form id="cfg-match-form">
+    <fieldset class="cfg-type-pick">
+      <legend>Regula (ca în Excel)</legend>
+      <label class="cfg-type-card"><input type="radio" name="cfg-match-type" value="same" checked><span><strong>Valoare comună</strong><small>Au măcar o valoare comună — ex. AM5 pe placă și AM5 pe procesor (sau printre socket-urile coolerului)</small></span></label>
+      <label class="cfg-type-card"><input type="radio" name="cfg-match-type" value="accepts"><span><strong>Dreapta acoperă stânga</strong><small>Toate valorile din stânga trebuie să apară pe dreapta — ex. socket-ul CPU ∈ lista coolerului (AM4 + AM5)</small></span></label>
+    </fieldset>
+    <div class="cfg-match-pair">
+      <label id="cfg-match-a-label">Stânga (A)
+        <select id="cfg-match-a"></select>
+      </label>
+      <span class="cfg-match-pair-arrow" aria-hidden="true">→</span>
+      <label id="cfg-match-b-label">Dreapta (B)
+        <select id="cfg-match-b"></select>
+      </label>
+    </div>
+    <label>Specificație
+      <select id="cfg-match-spec"></select>
+    </label>
+    <p class="cfg-match-preview" id="cfg-match-preview"></p>
+    <p id="cfg-match-error" role="alert" hidden></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" class="confirm-dialog-cancel" id="cfg-match-cancel">Renunță</button>
+      <button type="submit" class="confirm-dialog-ok">Adaugă legătura</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="prompt-dialog" class="confirm-dialog prompt-dialog" aria-labelledby="prompt-title">
+  <p class="confirm-dialog-kicker" id="prompt-kicker">Categorii</p>
+  <h2 id="prompt-title">Editează</h2>
+  <form id="prompt-form">
+    <div id="prompt-fields"></div>
+    <p id="prompt-error" role="alert" hidden></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" class="confirm-dialog-cancel" id="prompt-cancel">Renunță</button>
+      <button type="submit" class="confirm-dialog-ok" id="prompt-ok">Salvează</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="user-create-dialog" class="confirm-dialog prompt-dialog user-edit-dialog" aria-labelledby="user-create-title">
+  <p class="confirm-dialog-kicker">Utilizatori</p>
+  <h2 id="user-create-title">Creează utilizator</h2>
+  <form id="users-create-form" class="user-edit-form" autocomplete="off">
+    <label class="users-field">
+      <span>Login</span>
+      <input id="users-new-name" name="username" required minlength="3" maxlength="100" pattern="[a-zA-Z0-9._@\-]{3,100}" autocomplete="off" placeholder="ex. ana.pop">
+    </label>
+    <label class="users-field">
+      <span>Parolă</span>
+      <input id="users-new-pass" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Minim 8 caractere">
+    </label>
+    <label class="users-field">
+      <span>Statut</span>
+      <select id="users-new-role">
+        <option value="user">Utilizator</option>
+        <option value="admin">Administrator</option>
+      </select>
+    </label>
+    <p id="users-error" role="status"></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" class="confirm-dialog-cancel" id="users-create-cancel">Renunță</button>
+      <button type="submit" class="confirm-dialog-ok">Creează</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="user-edit-dialog" class="confirm-dialog prompt-dialog user-edit-dialog" aria-labelledby="user-edit-title">
+  <p class="confirm-dialog-kicker">Utilizatori</p>
+  <h2 id="user-edit-title">Redactează contul</h2>
+  <form id="user-edit-form" class="user-edit-form" autocomplete="off">
+    <input type="hidden" id="user-edit-id">
+    <div class="user-edit-identity">
+      <span class="users-avatar is-admin" id="user-edit-avatar" aria-hidden="true">?</span>
+      <div>
+        <strong id="user-edit-current">—</strong>
+        <small id="user-edit-hint">Modifică login, parolă și statut</small>
+      </div>
+    </div>
+    <label class="users-field">
+      <span>Login</span>
+      <input id="user-edit-name" name="username" required minlength="3" maxlength="100" pattern="[a-zA-Z0-9._@\-]{3,100}" autocomplete="off">
+    </label>
+    <label class="users-field">
+      <span>Parolă nouă</span>
+      <input id="user-edit-pass" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Lasă gol ca să nu schimbi">
+    </label>
+    <label class="users-field">
+      <span>Statut</span>
+      <select id="user-edit-role">
+        <option value="user">Utilizator</option>
+        <option value="admin">Administrator</option>
+      </select>
+    </label>
+    <p id="user-edit-error" role="alert"></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" class="confirm-dialog-cancel" id="user-edit-cancel">Renunță</button>
+      <button type="button" class="users-btn users-btn-danger" id="user-edit-delete" hidden>Șterge</button>
+      <button type="submit" class="confirm-dialog-ok" id="user-edit-save">Salvează</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="order-editor" class="order-editor">
+  <form id="order-editor-form" class="chat-order">
+    <header class="chat-order-head">
+      <div class="chat-order-title">
+        <h3 id="order-editor-title">Comandă nouă</h3>
+        <p class="chat-order-lock" data-editor-lock>Cash la primire</p>
+      </div>
+      <button type="button" data-order-editor-close>Închide</button>
+    </header>
+    <div class="chat-order-type" role="group" aria-label="Tip client">
+      <button type="button" class="is-active" data-editor-type="fizica">Persoană fizică</button>
+      <button type="button" data-editor-type="juridica">Persoană juridică</button>
+    </div>
+    <div class="chat-order-grid">
+      <label><span class="chat-field-label">Nume</span><input name="name" required maxlength="150"></label>
+      <label><span class="chat-field-label">Telefon</span><input name="phone" required maxlength="30"></label>
+      <label><span class="chat-field-label">Email <em data-editor-email-hint>opțional</em></span><input name="email" maxlength="180" autocomplete="email"></label>
+      <label data-editor-payment><span class="chat-field-label">Plată</span>
+        <select name="payment">
+          <option value="la_primire">Cash la primire</option>
+          <option value="mia">MIA</option>
+        </select>
+      </label>
+      <label data-editor-payment-fixed hidden><span class="chat-field-label">Plată</span>
+        <p class="chat-pay-fixed">Efactura</p>
+      </label>
+      <label data-editor-company><span class="chat-field-label">Firmă</span><input name="company" maxlength="180"></label>
+      <label data-editor-company><span class="chat-field-label">IDNO</span><input name="idno" maxlength="13" inputmode="numeric"></label>
+      <label data-editor-company><span class="chat-field-label">Bancă</span><input name="bank" maxlength="120"></label>
+      <label data-editor-company><span class="chat-field-label">IBAN</span><input name="iban" maxlength="34"></label>
+      <label data-editor-company><span class="chat-field-label">Cod bancă</span><input name="bankCode" maxlength="20"></label>
+      <label data-editor-company><span class="chat-field-label">Cod TVA</span><input name="vatCode" maxlength="40"></label>
+      <label class="is-wide" data-editor-company><span class="chat-field-label">Adresă de facturare</span><input name="billingAddress" maxlength="300"></label>
+    </div>
+    <div id="order-editor-products">
+      <div class="chat-order-products-head">
+        <div>
+          <h3>Produse</h3>
+          <p id="order-editor-count">Niciun produs adăugat.</p>
+        </div>
+        <button type="button" class="spec-add-btn" id="order-product-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="order-product-picker" title="Adaugă produs">+</button>
+      </div>
+      <ul id="order-editor-lines" class="chat-order-lines"></ul>
+    </div>
+    <p id="order-editor-bundle" class="muted" hidden>Produsele vin dintr-un pachet și rămân neschimbate.</p>
+    <p id="order-editor-error" class="chat-close-error" hidden></p>
+    <div class="chat-confirm-actions" id="order-editor-submit-row">
+      <button type="button" data-order-editor-close>Renunță</button>
+      <button type="submit" class="button" id="order-editor-submit">Creează comanda</button>
+    </div>
+  </form>
+  <div id="order-product-picker" class="spec-picker" hidden>
+    <div class="spec-picker-card" role="dialog" aria-modal="true" aria-labelledby="order-product-heading">
+      <header class="spec-picker-head">
+        <h3 id="order-product-heading">Adaugă produs</h3>
+        <button type="button" class="spec-picker-close" id="order-product-close" aria-label="Închide">×</button>
+      </header>
+      <input type="search" id="order-product-search" placeholder="Caută produs sau cod" autocomplete="off">
+      <div class="chat-product-table">
+        <div class="chat-product-head" aria-hidden="true"><span>Produs</span><span>Pe site</span><span>Sinecost</span><span>Câștig</span><span></span></div>
+        <div id="order-product-list" class="spec-picker-list"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+  <p class="confirm-dialog-kicker" id="confirm-dialog-kicker">Comandă</p>
+  <h2 id="confirm-dialog-title">Confirmă acțiunea</h2>
+  <p id="confirm-dialog-message"></p>
+  <div class="confirm-dialog-actions">
+    <button type="button" class="confirm-dialog-cancel" id="confirm-dialog-cancel" value="cancel">Renunță</button>
+    <button type="button" class="confirm-dialog-ok" id="confirm-dialog-ok" value="ok">Confirmă</button>
+  </div>
+</dialog>
+
+<dialog id="order-serials-dialog" class="order-editor order-serials-dialog" aria-labelledby="order-serials-title">
+  <form id="order-serials-form" class="chat-order sn-dialog">
+    <header class="chat-order-head sn-dialog-head">
+      <div class="chat-order-title">
+        <p class="sn-dialog-kicker">Comandă</p>
+        <h3 id="order-serials-title">Numere de serie</h3>
+      </div>
+      <button type="button" class="sn-dialog-close" data-serials-close aria-label="Închide">×</button>
+    </header>
+    <div id="order-serials-body" class="order-serials-body"></div>
+    <p id="order-serials-error" class="chat-close-error" hidden></p>
+    <div class="sn-dialog-actions">
+      <button type="button" class="sn-btn sn-btn-ghost" data-serials-close>Renunță</button>
+      <div class="sn-dialog-actions-end">
+        <button type="submit" class="sn-btn sn-btn-primary" id="order-serials-save">Salvează</button>
+        <button type="button" class="sn-btn sn-btn-dark" id="order-serials-talon">Descarcă talon</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="order-mail-dialog" class="order-editor" aria-labelledby="order-mail-title">
+  <form id="order-mail-form" class="chat-order">
+    <header class="chat-order-head">
+      <div class="chat-order-title"><h3 id="order-mail-title">Trimite documente</h3></div>
+      <button type="button" data-mail-close>Închide</button>
+    </header>
+    <input type="hidden" name="orderId" value="">
+    <div class="chat-order-grid">
+      <label class="is-wide"><span class="chat-field-label">Email</span><input name="to" type="email" required maxlength="180"></label>
+      <label><span class="chat-field-label"><input type="checkbox" name="confirmare" checked> Confirmare PDF</span></label>
+      <label><span class="chat-field-label"><input type="checkbox" name="talon"> Talon de garanție PDF</span></label>
+    </div>
+    <p id="order-mail-error" class="chat-close-error" hidden></p>
+    <div class="chat-confirm-actions">
+      <button type="button" data-mail-close>Renunță</button>
+      <button type="submit" class="button">Trimite</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="mail-settings-dialog" class="order-editor" aria-labelledby="mail-settings-title">
+  <form id="mail-settings-form" class="chat-order">
+    <header class="chat-order-head">
+      <div class="chat-order-title"><h3 id="mail-settings-title">Setări SMTP</h3></div>
+      <button type="button" data-mail-settings-close>Închide</button>
+    </header>
+    <div class="chat-order-grid">
+      <label><span class="chat-field-label">Host</span><input name="host" maxlength="180" placeholder="smtp.exemplu.md"></label>
+      <label><span class="chat-field-label">Port</span><input name="port" type="number" min="1" max="65535" value="587"></label>
+      <label><span class="chat-field-label">Utilizator</span><input name="user" maxlength="180" autocomplete="off"></label>
+      <label><span class="chat-field-label">Parolă</span><input name="pass" type="password" maxlength="180" autocomplete="new-password" placeholder="lasă gol ca să păstrezi"></label>
+      <label><span class="chat-field-label">Email expeditor</span><input name="fromEmail" type="email" maxlength="180"></label>
+      <label><span class="chat-field-label">Nume expeditor</span><input name="fromName" maxlength="120" value="DMS DemoTrade"></label>
+      <label class="is-wide"><span class="chat-field-label"><input type="checkbox" name="secure"> SSL/TLS (port 465 sau 587)</span></label>
+    </div>
+    <p id="mail-settings-status" class="muted" role="status"></p>
+    <div class="chat-confirm-actions">
+      <button type="button" data-mail-settings-close>Închide</button>
+      <button type="submit" class="button">Salvează</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="orders-merge-dialog" class="confirm-dialog" aria-labelledby="orders-merge-title">
+  <p class="confirm-dialog-kicker">Cumulare</p>
+  <h2 id="orders-merge-title">Alege comanda țintă</h2>
+  <p id="orders-merge-message"></p>
+  <div id="orders-merge-choices" class="orders-merge-choices"></div>
+  <div class="confirm-dialog-actions">
+    <button type="button" class="confirm-dialog-cancel" id="orders-merge-cancel">Renunță</button>
+    <button type="button" class="confirm-dialog-ok" id="orders-merge-ok">Cumulă</button>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<div class="admin-backdrop" id="admin-backdrop" hidden></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="catalog-seed.js?v=1"></script>
+<script src="excel-import.js?v=1"></script>
+<script src="image-optimize.js?v=1"></script>
+<script src="product-images.js?v=4"></script>
+<script src="config-schema.js?v=1"></script>
+<script src="admin-stock.js?v=2"></script>
+<script src="admin-accent.js"></script>
+<script src="config-extras.js"></script>
+<script src="catalog-template.js?v=20261103-fixes1"></script><script src="admin-catalog-template.js?v=20261103-fixes1"></script><script src="admin-nomenclator.js?v=22"></script>
+<script src="admin-configurator.js?v=20261022-render9"></script>
+<script src="category-icons.js?v=3"></script>
+<script src="admin-design.js?v=24"></script>
+<script src="admin-chat.js?v=43"></script>
+<script src="admin-pcs.js?v=2"></script>
+<script src="admin-navigation.js?v=1"></script>
+<script src="admin-competitors.js?v=10"></script>
+<script src="admin.js?v=164"></script>
+<script src="admin-users.js?v=10"></script>
+<script src="admin-orders.js?v=31"></script>
+<script src="admin-bundles.js?v=20261103-fixes1"></script>
+<script src="admin-operations.js?v=1"></script>
+<script src="admin-platform.js"></script><script src="admin-customers.js"></script>
+<script src="admin-i18n.js?v=20261023-history2"></script></body>
+</html>

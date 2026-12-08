@@ -1,0 +1,48 @@
+.admin-body .admin-shell{display:flex;flex-direction:column}
+.admin-body .admin-sidebar{position:sticky;top:0;inset:auto;z-index:55;width:100%;height:60px;align-self:stretch;flex-direction:row;align-items:center;gap:18px;padding:0 24px;border:0;transform:none;box-shadow:0 2px 10px #20202414}
+.admin-body .admin-sidebar-brand{width:82px;flex:0 0 82px;margin:0}
+.admin-body .admin-sidebar .dms-logo{width:82px;height:34px}
+.admin-sidebar-tag,.admin-sidebar-credit{display:none}
+.admin-body .admin-side-nav{flex-direction:row;align-items:center;gap:4px;overflow:visible;flex:1;min-width:0}
+.admin-body .admin-side-nav .admin-nav-item{width:auto;min-height:36px;padding:8px 10px;gap:7px;white-space:nowrap;font-size:13px;color:#e5e5e6;font-weight:500;border:0;cursor:pointer}
+.admin-body .admin-side-nav .admin-nav-item.is-active{background:#D60918;box-shadow:none;color:#fafafa}
+.admin-body .admin-side-nav .admin-nav-ico,.admin-body .admin-side-nav .is-active .admin-nav-ico{width:18px;height:18px;background:none;color:inherit;border-radius:0}
+.admin-nav-ico svg{width:18px;height:18px;display:block}
+.admin-nomenclator,.admin-account-menu{position:relative;flex:none}
+.admin-nomenclator summary,.admin-account-menu summary{list-style:none}
+.admin-nomenclator summary::-webkit-details-marker,.admin-account-menu summary::-webkit-details-marker{display:none}
+.admin-nav-chevron{font-size:16px;line-height:1;opacity:.8}
+.admin-nomenclator-menu{position:absolute;top:calc(100% + 12px);left:0;width:360px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e2e2e3;border-radius:12px;background:#fafafa;box-shadow:0 12px 32px #20202426}
+.admin-nomenclator:not([open])>.admin-nomenclator-menu{display:none}
+.admin-body .admin-nomenclator-menu .admin-nav-item{color:#2f2f32;white-space:normal;text-align:left;min-height:40px}
+.admin-body .admin-nomenclator-menu .admin-nav-item:hover{background:#f4f4f4;color:#D60918}
+.admin-body .admin-nomenclator-menu .admin-nav-item.is-active{background:#f1f1f1;color:#D60918}
+.admin-body .admin-nomenclator-menu [data-tab=pcs]{grid-column:1/-1;border-top:1px solid #eaeaea;border-radius:0;padding-top:10px;margin-top:4px}
+.admin-body .admin-sidebar-foot{flex-direction:row;align-items:center;flex:none;margin:0;padding:0 0 0 12px;border-top:0;border-left:1px solid #fafafa24;gap:12px}
+.admin-body .admin-foot-link{background:none;border:0;padding:0;white-space:nowrap;color:#e5e5e6;font-weight:500}
+.admin-body .admin-foot-link-ico{background:none}
+.admin-body .admin-session-card{flex-direction:row;align-items:center;gap:8px;padding:0;border:0;background:none;cursor:pointer}
+.admin-body .admin-session-avatar{width:30px;height:30px;border-radius:50%;background:#f0f0f0;color:#323236}
+.admin-body .admin-session-copy{max-width:110px}
+.admin-body .admin-session-copy strong{font-weight:500}
+.admin-body .admin-session-copy span{display:none}
+.admin-body .admin-logout-btn{position:absolute;top:calc(100% + 15px);right:0;width:170px;background:#fafafa;color:#D60918;border:1px solid #e2e2e3;min-height:44px;box-shadow:0 10px 28px #20202422}
+.admin-account-menu:not([open])>.admin-logout-btn{display:none}
+.admin-body .admin-menu-toggle{display:none}
+.admin-side-nav summary:focus-visible,.admin-side-nav button:focus-visible,.admin-account-menu summary:focus-visible{outline:2px solid #D60918;outline-offset:3px}
+@media(max-width:1400px){
+ .admin-body .admin-sidebar{gap:14px;padding:0 18px}
+ .admin-body .admin-side-nav .admin-nav-item{padding:8px;font-size:12px;gap:7px}
+ .admin-body .admin-sidebar-foot{gap:10px;padding-left:10px}
+}
+/* Keep one row on small screens, with horizontally scrollable navigation. */
+@media(max-width:1150px){
+ .admin-body .admin-sidebar{gap:12px;padding:0 12px;height:58px}
+ .admin-body .admin-sidebar-brand{width:70px;flex-basis:70px}
+ .admin-body .admin-sidebar .dms-logo{width:70px}
+ .admin-body .admin-side-nav{overflow-x:auto;scrollbar-width:none;align-self:stretch}
+ .admin-side-nav::-webkit-scrollbar{display:none}
+ .admin-body .admin-sidebar-foot{border:0;padding:0}
+ .admin-body .admin-foot-link,.admin-body .admin-session-copy,.admin-account-menu .admin-nav-chevron{display:none}
+ .admin-nomenclator-menu{position:fixed;top:60px;left:12px;width:min(360px,calc(100vw - 24px))}
+}

@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict'),create=require('../public/form-drafts.js'),fs=require('node:fs');
+const rows=new Map(),storage={get length(){return rows.size;},key:i=>[...rows.keys()][i],getItem:k=>rows.get(k)||null,setItem:(k,v)=>rows.set(k,v),removeItem:k=>rows.delete(k)};
+let time=1000000;const store=create(storage,()=>time),field=(key,value,type='text')=>({key,value,type,checked:false});
+store.save('guest','checkout',[field('customer-name','Client Test'),field('customer-phone','+37360000000'),field('customer-email','test@example.test'),field('customer-company','Firma Test'),field('customer-billing','Adresa 16'),field('payment','efactura','radio'),field('password','SECRET','password'),field('customer-idno','SECRET'),field('customer-iban','SECRET'),field('token','SECRET','hidden')]);
+assert.equal(store.get('guest','checkout').length,6);assert.ok(!JSON.stringify([...rows.values()]).includes('SECRET'));
+assert.equal(store.get('customer-1','checkout'),null,'Account and guest drafts are isolated');
+store.save('customer-1','profile',[field('name','Profil Test')]);assert.equal(store.get('customer-1','profile')[0].value,'Profil Test');assert.equal(store.get('guest','profile'),null);
+store.save('guest','call',[field('name','Apel Test'),field('note','Cerere netrimisa')]);store.save('guest','chat',[field('name','Chat Test'),field('body','Mesaj netrimis')]);
+assert.equal(store.get('guest','call')[0].value,'Apel Test');assert.equal(store.get('guest','chat')[0].value,'Chat Test');
+// Recreating the vault models refresh; no language or URL key can lose the draft.
+assert.equal(create(storage,()=>time).get('guest','chat')[1].value,'Mesaj netrimis');
+store.clear('guest','call');assert.equal(store.get('guest','call'),null);assert.ok(store.get('guest','chat'));
+store.save('guest','chat',[field('body','')]);assert.equal(store.get('guest','chat')[0].value,'','Intentionally cleared text stays cleared');
+time+=30*60*1000+1;assert.equal(store.get('guest','checkout'),null,'Expires after 30 minutes');create(storage,()=>time);assert.equal(rows.size,0,'Expired drafts on unvisited forms are also removed');
+rows.set('dms-form-draft-v1:guest:chat','broken');assert.equal(store.get('guest','chat'),null);
+rows.set('dms-form-draft-v1:guest:chat',JSON.stringify({time,fields:[field('body','Valid'),field('password','SECRET')]}));assert.equal(store.get('guest','chat').length,1,'Read-side allowlist also rejects injected secret fields');
+assert.equal(store.get('guest','__proto__'),null);assert.doesNotThrow(()=>store.save('guest','constructor',[]));
+rows.set('unrelated','preserve');store.clearAll();assert.deepEqual([...rows],[['unrelated','preserve']]);
+const blocked={getItem(){throw Error();},setItem(){throw Error();},removeItem(){throw Error();},get length(){throw Error();}};
+assert.doesNotThrow(()=>create(blocked).save('guest','call',[]));assert.equal(create(blocked).get('guest','call'),null);
+for(const page of ['checkout','account','index','product'])assert.match(fs.readFileSync('public/'+page+'.html','utf8'),/form-drafts\.js\?v=/);
+assert.match(fs.readFileSync('public/account.js','utf8'),/path==='profile'\)window\.DMSFormDrafts\?\.clear\('profile'\)/);
+assert.match(fs.readFileSync('public/account.js','utf8'),/path==='logout'\)window\.DMSFormDrafts\?\.clearAll/);
+assert.match(fs.readFileSync('public/checkout-platform.js','utf8'),/DMSFormDrafts\?\.clear\('checkout'\)/);
+assert.match(fs.readFileSync('public/contact-widget.js','utf8'),/DMSFormDrafts\?\.clear\('chat'\)/);
+console.log('PASS temporary form drafts: refresh/history, owner isolation, expiry, explicit clearing, sensitive-field exclusion and unavailable storage.');
+// Browser binding waits for account identity and async prefill/page readiness.
+(async()=>{
+ const vm=require('node:vm'),events={},listeners={},rootAttrs=new Set(['data-render-pending']);let observe;
+ const input={id:'',name:'name',type:'text',tagName:'INPUT',value:'Server prefill',dispatchEvent:e=>events[e.type]?.({target:input})};
+ const node={isConnected:true,contains:el=>el===input,querySelectorAll:()=>[input]};
+ const live=create(storage);live.save('accountA','profile',[field('name','Unsaved draft')]);
+ const window={sessionStorage:storage,DMSCustomer:{id:'accountA'},DMSCustomerSessionReady:Promise.resolve({customer:{id:'accountA'}}),addEventListener:(n,fn)=>listeners[n]=fn};
+ vm.runInNewContext(fs.readFileSync('public/form-drafts.js','utf8'),{window,Event,document:{documentElement:{hasAttribute:n=>rootAttrs.has(n)},querySelector:s=>s==='[data-action="profile"]'?node:null,addEventListener:(n,fn)=>events[n]=fn},MutationObserver:class{constructor(fn){observe=fn;}observe(){}}});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(input.value,'Server prefill','Do not race server prefill');rootAttrs.clear();observe();assert.equal(input.value,'Unsaved draft');
+ input.value='Changed again';events.input({target:input});assert.equal(live.get('accountA','profile')[0].value,'Changed again');
+ events.reset({target:node});input.value='Server prefill';listeners.pageshow({persisted:true});assert.equal(input.value,'Server prefill','Reset draft must not return from history');assert.equal(live.get('accountA','profile'),null);
+ console.log('PASS browser draft binding: prepaint restoration, input persistence and reset/history clearing without submission.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

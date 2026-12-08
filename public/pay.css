@@ -1,0 +1,31 @@
+.pay-page{min-height:100vh;background:linear-gradient(180deg,#f4f4f5 0%,#fafafa 42%)}
+.pay-main{width:min(640px,calc(100% - 32px));margin:28px auto 56px}
+.pay-kicker{margin:0 0 6px;font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#666668}
+.pay-main h1{margin:0 0 8px;font-size:28px;letter-spacing:-.03em}
+.pay-main h2{margin:0 0 8px;font-size:24px;letter-spacing:-.03em}
+.pay-card{margin:16px 0;padding:16px;border:1px solid #e1e1e1;border-radius:16px;background:#fafafa;box-shadow:0 10px 28px #2424280c}
+.pay-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pay-card-head strong{display:block;font-size:16px}
+.pay-card-head b{font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.pay-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pay-items li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ededed}
+.pay-items li:first-child{border-top:0;padding-top:0}
+.pay-items strong{display:block;font-size:14px;line-height:1.35}
+.pay-items small{color:#666668;font-size:12px}
+.pay-items b{font-size:14px;white-space:nowrap}
+.pay-form fieldset{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px}
+.pay-form legend{margin:0 0 8px;font-size:14px;font-weight:700}
+.pay-opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1.5px solid #e1e1e1;border-radius:12px;background:#fafafa;font-weight:650;cursor:pointer}
+.pay-opt:has(input:checked){border-color:#D60918;background:#f7f7f7;color:#D60918}
+.pay-opt input{accent-color:#D60918}
+.pay-note{margin:4px 0 0;color:#666668;font-size:13px;line-height:1.4}
+.pay-email{display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:13px;font-weight:650}
+.pay-email input{min-height:44px;padding:0 12px;border:1.5px solid #e1e1e1;border-radius:12px;font:inherit}
+.pay-note[hidden],.pay-email[hidden],#pay-ready[hidden],#pay-done[hidden],#pay-loading[hidden],.pay-error[hidden]{display:none!important}
+.pay-error{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f4f4f4;color:#D60918;font-size:14px;font-weight:600}
+.pay-form .button,#pay-done .button{display:inline-grid;place-items:center;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#D60918;color:#fafafa;font-size:15px;font-weight:700;text-align:center}
+.pay-form .button:disabled{opacity:.6}
+@media(max-width:560px){
+  .pay-main h1{font-size:24px}
+  .pay-card-head{flex-direction:column}
+}

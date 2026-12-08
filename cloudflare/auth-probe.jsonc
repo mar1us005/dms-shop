@@ -1,0 +1,6 @@
+{
+  "name": "dms-local-auth-probe",
+  "main": "test/auth-runtime-probe.mjs",
+  "compatibility_date": "2026-10-02",
+  "workers_dev": false
+}

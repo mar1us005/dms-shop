@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+const factory=require('../src/competitor-schedule.cjs');
+const settings={enabled:true,mode:'daily',time:'08:00',hours:24};
+assert.equal(factory.nextRun(settings,new Date('2026-10-07T04:00:00Z')),'2026-10-07T05:00:00.000Z');
+assert.equal(factory.nextRun(settings,new Date('2026-10-07T06:00:00Z')),'2026-10-08T05:00:00.000Z');
+assert.equal(factory.nextRun(settings,new Date('2026-10-25T07:00:00Z')),'2026-10-26T06:00:00.000Z');
+assert.equal(factory.nextRun({...settings,enabled:false},new Date()),null);
+(async()=>{
+ const db=new DatabaseSync(':memory:');let clock=new Date('2026-10-07T04:00:00Z'),calls=0,fail=false;
+ const run=async()=>{calls++;if(fail)throw Error('Test error');return {updated:2,total:3};};
+ let scheduler=factory(db,run,{timer:false,now:()=>clock});
+ assert.equal(scheduler.read().enabled,false);
+ assert.throws(()=>scheduler.configure({...settings,revision:0,hours:0}));
+ scheduler.configure({...settings,revision:0});await scheduler.tick();assert.equal(calls,0);
+ scheduler.close();clock=new Date('2026-10-10T06:00:00Z');scheduler=factory(db,run,{timer:false,now:()=>clock});
+ await scheduler.tick();assert.equal(calls,1);assert.equal(scheduler.read().nextRunAt,'2026-10-11T05:00:00.000Z');assert.match(scheduler.read().lastError,/1 oferte/);
+ await scheduler.tick();assert.equal(calls,1);
+ scheduler.configure({...settings,mode:'interval',hours:2,revision:1});assert.equal(scheduler.read().nextRunAt,'2026-10-10T08:00:00.000Z');
+ fail=true;clock=new Date('2026-10-10T08:00:00Z');await scheduler.tick();assert.equal(scheduler.read().lastError,'Test error');
+ scheduler.configure({...settings,enabled:false,revision:2});clock=new Date('2026-10-13T08:00:00Z');await scheduler.tick();assert.equal(calls,2);
+ assert.throws(()=>scheduler.configure({...settings,revision:0}));
+ scheduler.close();db.close();console.log('PASS competitor schedule: Moldova time, DST, disabled default, intervals, restart catch-up, no duplicate run, errors and revision guards');
+})().catch(error=>{console.error(error);process.exitCode=1;});

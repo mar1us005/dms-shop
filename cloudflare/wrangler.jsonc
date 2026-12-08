@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dms-test",
+  "account_id": "00000000000000000000000000000000",
+  "main": "src/production-worker.mjs",
+  "compatibility_date": "2026-10-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "define": {"__dirname": "\"/bundle\""},
+  "alias": {"node:sqlite": "./src/sqlite-unavailable.cjs", "node:vm": "./src/vm-unavailable.cjs"},
+  "durable_objects": {"bindings": [{"name": "STORE", "class_name": "DMSStore"}]},
+  "migrations": [{"tag": "full-store-v1", "new_sqlite_classes": ["DMSStore"]}],
+  "assets": {"directory": "generated/production-assets", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none"},
+  "preview_urls": false,
+  "observability": {"enabled": true},
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dms-test-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

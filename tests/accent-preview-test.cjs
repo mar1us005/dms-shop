@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict'),{Readable}=require('node:stream');
+const {preview,configuration,create}=require('../src/accent-preview.cjs');
+const state={revision:7,products:[{id:1,code:'LOCAL',accentCode:'A-1',name:'Local',stockAccent:8,costAccent:100},{id:2,code:'MISSING',accentCode:'OTHER',stockAccent:9}]};
+const hard=[{code:90,isfolder:1},{code:1,hardnum:'A-1',hardname:'Product',inpricelist:1,price1:20,dprice1:18,lastprice:null},{code:2,hardnum:'NEW',hardname:'New',inpricelist:1}];
+const stock=[{code:1,qty:1,oqty:0},{code:2,qty:0,oqty:1}];
+const original=JSON.stringify(state);let p=preview(hard,stock,state);
+assert.equal(p.counts.matched,1);assert.equal(p.counts.unmatched,1);assert.equal(p.counts.folders,1);assert.equal(p.rows[0].oldQuantity,8);assert.equal(p.rows[0].availability,'available');assert.equal(p.rows[1].availability,'unavailable');assert.equal(p.rows[0].prices.lastprice,null);assert.equal(p.notReceived[0].code,'MISSING');assert.equal(p.readOnly,true);assert.equal(p.token,undefined);assert.equal(JSON.stringify(state),original);
+assert.equal(preview([...hard,hard[1]],stock,state).counts.ambiguous,2);
+assert.equal(preview(hard,[...stock,stock[0]],state).rows[0].availability,'unknown');
+assert.equal(preview(hard,[],state).rows[0].availability,'unknown');
+assert.equal(preview(hard,[{code:1,qty:20}],state).rows[0].availability,'available');
+assert.equal(preview(hard,[{code:1,qty:0,oqty:0}],state).rows[0].availability,'unavailable');
+assert.equal(preview(hard,stock,{products:[...state.products,{id:3,accentCode:'A-1'}]}).rows[0].match,'ambiguous');
+assert.throws(()=>preview({},[],state));assert.equal(preview([null,{code:-1}],[],state).counts.invalid,2);
+for(const base of ['http://b2brestful.accent.md:8090','https://evil.test','https://secret@b2brestful.accent.md','https://b2brestful.accent.md/path','https://b2brestful.accent.md?secret=x'])assert.equal(configuration({ACCENT_API_BASE_URL:base,ACCENT_API_LOGIN:'test',ACCENT_API_PASSWORD_HASH:'fake'}).ready,false);
+const env={ACCENT_API_BASE_URL:'https://b2brestful.accent.md',ACCENT_API_LOGIN:'test-only',ACCENT_API_PASSWORD_HASH:'test-only-secret'};
+assert.equal(configuration(env).ready,true);assert.ok(!JSON.stringify(configuration(env)).includes('test-only-secret'));
+const httpEnv={...env,ACCENT_API_BASE_URL:'http://b2brestful.accent.md:8090',ACCENT_API_ALLOW_HTTP:'1'};
+assert.equal(configuration(httpEnv).ready,true);
+assert.match(configuration(httpEnv).reason,/HTTP necriptat/);
+for(const base of ['http://b2brestful.accent.md:80','http://evil.test:8090','http://b2brestful.accent.md:8090/path'])assert.equal(configuration({...httpEnv,ACCENT_API_BASE_URL:base}).ready,false);
+async function invoke(app,data,origin='http://local.test'){let result;const req=Readable.from([Buffer.from(JSON.stringify(data))]);Object.assign(req,{method:'POST',headers:{origin,'content-type':'application/json'}});await app.handle(req,{},'/api/admin/accent/preview','local.test');return result;}
+(async()=>{
+ let response,calls=[];
+ const app=create((res,status,data)=>{response={status,data};},()=>state,{env,fetcher:async(url,options)=>{calls.push({url,options});assert.equal(options.redirect,'error');assert.ok(url.startsWith('https://'));return new Response(JSON.stringify(url.endsWith('/getid')?{guid:'1234567890abcdef1234567890abcdef'}:url.includes('/stockstate/')?stock:hard));}});
+ await invoke(app,{source:'json',products:hard,stock});assert.equal(response.status,200);assert.equal(calls.length,0);assert.equal(response.data.rows.length,2);
+ await invoke(app,{source:'api'},'https://foreign.test');assert.equal(response.status,403);assert.equal(calls.length,0);
+ await invoke(app,{source:'api'});assert.equal(response.status,200);assert.equal(calls.length,3);assert.equal(response.data.source,'api');assert.ok(!JSON.stringify(response).includes('1234567890abcdef'));assert.ok(!JSON.stringify(response).includes('test-only-secret'));
+ await invoke(app,{source:'api'});assert.equal(response.status,429);assert.equal(calls.length,3);
+ const unsafe=create((res,status,data)=>{response={status,data};},()=>state,{env:{...env,ACCENT_API_BASE_URL:'http://b2brestful.accent.md:8090'},fetcher:()=>{throw Error('must not call');}});
+ await invoke(unsafe,{source:'api'});assert.equal(response.status,409);
+ const failed=create((res,status,data)=>{response={status,data};},()=>state,{env,fetcher:()=>{throw Error('test-only-secret');}});await invoke(failed,{source:'api'});assert.equal(response.status,400);assert.ok(!JSON.stringify(response).includes('test-only-secret'));
+ assert.equal(JSON.stringify(state),original);
+ console.log('PASS Accent preview: mapping, duplicates, availability, missing products, no catalog mutation, HTTPS guard, CSRF, safe errors and API read-only calls.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

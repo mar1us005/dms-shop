@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+const moduleFactory=require('../src/competitor-monitor.cjs');
+const {Readable}=require('node:stream');
+const html=(price=1234,availability='InStock')=>'<script type="application/ld+json">'+JSON.stringify({'@type':'Product',name:'Test model',mpn:'ABC-123',offers:{'@type':'Offer',price,priceCurrency:'MDL',availability:'https://schema.org/'+availability}})+'</script>';
+assert.equal(moduleFactory.parse(html()).price,1234);
+assert.equal(moduleFactory.parse(html().replace('"Product"','"product"')).price,1234);
+assert.equal(moduleFactory.parse(html(99,'OutOfStock')).availability,'out_of_stock');
+const stockBlock=cls=>'<div class="product-available_wr"><span class="'+cls+'">Stoc</span></div>';
+assert.equal(moduleFactory.parse(html()+stockBlock('product-not-available')+'<div class="product-available-label item-available" title="В наличии"></div>','atehno').availability,'out_of_stock');
+assert.equal(moduleFactory.parse(html(99,'OutOfStock')+stockBlock('product-available'),'atehno').availability,'in_stock');
+assert.equal(moduleFactory.parse(html()+'<div class="product-available-label item-available"></div>','atehno').availability,'unknown');
+assert.equal(moduleFactory.parse(html()+stockBlock('product-available product-not-available'),'atehno').availability,'unknown');
+assert.equal(moduleFactory.parse(html()+'<script>'+stockBlock('product-available')+'</script>','atehno').availability,'unknown');
+assert.throws(()=>moduleFactory.parse(html(0)));
+assert.throws(()=>moduleFactory.parse(html()+html()));
+assert.throws(()=>moduleFactory.parse(html().replace('MDL','USD')));
+for(const url of ['http://ultra.md/product/a','https://ultra.md.evil.test/product/a','https://127.0.0.1/product/a','https://ultra.md/search','https://user@ultra.md/product/a','https://ultra.md/product/a?search=x'])assert.throws(()=>moduleFactory.productUrl('ultra',url));
+assert.equal(moduleFactory.productUrl('ultra','https://ultra.md/product/a'),'https://ultra.md/product/a');
+(async()=>{
+ assert.equal((await moduleFactory.fetchProduct('https://atehno.md/products/test',async()=>new Response(html()+stockBlock('product-not-available'),{headers:{'content-type':'text/html'}}))).availability,'out_of_stock');
+ const db=new DatabaseSync(':memory:');let fail=false;
+ const catalog={revision:8,products:[{id:1,price:1500,stock:2}]};const before=JSON.stringify(catalog);
+ const api=moduleFactory(db,(res,status,data)=>{res.status=status;res.data=data;},()=>catalog,{disableDiscovery:true,fetcher:async()=>{if(fail)return new Response('Denied',{status:403});return new Response(html(),{headers:{'content-type':'text/html'}});}});
+ async function call(body,origin='http://127.0.0.1:3000',route='/api/admin/competitor-prices/monitor'){const req=Readable.from([Buffer.from(JSON.stringify(body))]);req.method='POST';req.headers={'content-type':'application/json',origin};const res={};await api.handle(req,res,route,'127.0.0.1:3000');return res;}
+ assert.equal((await call({action:'link',productId:1,source:'ultra',url:'https://ultra.md/product/a'},'https://evil.test')).status,403);
+ assert.equal((await call({action:'link',productId:1,source:'ultra',url:'https://ultra.md/product/a'})).status,200);
+ let r=await call({action:'refresh',productId:1});assert.equal(r.data.updated,1);assert.equal(r.data.items[0].result.price,1234);const at=r.data.items[0].checkedAt;
+ fail=true;r=await call({action:'refresh',productId:1});assert.equal(r.data.updated,0);assert.equal(r.data.items[0].result.price,1234);assert.equal(r.data.items[0].checkedAt,at);assert.match(r.data.items[0].error,/403/);
+ assert.equal(JSON.stringify(catalog),before);
+ assert.equal((await call({action:'link',productId:1,source:'ultra',url:''})).data.items.length,0);
+ const scheduleRoute='/api/admin/competitor-prices/schedule';
+ assert.equal((await call({enabled:true,mode:'daily',time:'08:00',hours:24,revision:0},'https://evil.test',scheduleRoute)).status,403);
+ const scheduled=await call({enabled:true,mode:'daily',time:'08:00',hours:24,revision:0},'http://127.0.0.1:3000',scheduleRoute);assert.equal(scheduled.status,200);assert.ok(scheduled.data.nextRunAt);assert.equal(scheduled.data.timeZone,'Europe/Chisinau');
+ assert.equal((await call({enabled:true,mode:'daily',time:'25:00',hours:24,revision:1},'http://127.0.0.1:3000',scheduleRoute)).status,400);
+ api.close();db.close();console.log('PASS competitor monitor: parsing, URL restrictions, origin, save/refresh/remove, stale data, schedule API, no catalog mutation');
+})().catch(e=>{console.error(e);process.exitCode=1;});

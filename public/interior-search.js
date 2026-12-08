@@ -1,0 +1,1 @@
+(()=>{if(!document.getElementById("shop-header"))return;let catalog;import("./search-panel.js").then(({mountSearch})=>mountSearch(async()=>{if(!catalog){const response=await fetch("/api/products");if(!response.ok)throw Error("Catalog indisponibil");catalog=await response.json();}return catalog;})).catch(()=>{});})();

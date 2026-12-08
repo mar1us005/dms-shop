@@ -1,0 +1,73 @@
+/* Regulile din admin.css folosite și de paginile magazinului (formulare, tabele, panouri).
+   Extrase ca magazinul să nu mai încarce tot admin.css; se încarcă în același loc din cascadă. */
+:root{--admin-sidebar:220px;
+  --admin-surface:#fafafa;
+  --admin-wash:#fafafa;
+  --admin-ink:var(--ink);
+  --admin-red:var(--red);}
+.admin-main{max-width:none;margin:0;padding:14px 28px 40px}
+.admin-main h2{font-size:20px;margin:0 0 8px;letter-spacing:-.3px}
+.admin-main .section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}
+.admin-main .section-heading .muted{margin:0;max-width:640px;line-height:1.55}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.panel{background:var(--admin-surface);border:1px solid var(--line);
+  padding:22px 24px;border-radius:14px;margin-bottom:18px;
+  box-shadow:0 1px 0 rgba(32,32,36,.03);}
+.panel[hidden]{display:none}
+.panel.is-primary{border-color:#EFEFF1;box-shadow:0 10px 28px rgba(214,9,24,.06)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input{width:min(370px,100%)}
+input,textarea,select{max-width:100%;padding:12px;border:1px solid #cbcbcb;border-radius:8px;background:#fafafa;color:var(--ink)}
+select{appearance:none;-webkit-appearance:none;
+  padding-right:36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%239aa0aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:11px 7px;
+  cursor:pointer;transition:border-color 120ms,box-shadow 120ms,background-color 120ms;}
+select:hover{border-color:#cbcbcb}
+select:focus{outline:none;border-color:#cbcbcb;box-shadow:none}
+select:focus-visible{outline:3px solid rgba(214,9,24,.35);outline-offset:2px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:12px;white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:11px;background:#fafafa}
+td,th{padding:14px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td small{display:block;margin-bottom:4px;color:var(--muted)}
+td .edit{color:var(--red);padding:8px}
+.badge{padding:5px 8px;border-radius:5px;background:#f4f4f4;color:#202024;font-size:10px}
+.badge.draft{background:#ededed;color:#666668}
+.badge.missing{background:#efeff0;color:#D60918}
+.form-grid label{display:flex;flex-direction:column;gap:8px;font-size:12px;margin-bottom:14px}
+.status{margin:16px 0;white-space:pre-line;line-height:1.7}
+.status.error{color:#D60918}
+.status.success{color:#202024}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.form-grid .full{grid-column:1/-1}
+.catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.catalog-toolbar input[type="search"]{flex:1;min-width:220px;max-width:340px;padding:10px 12px;border-radius:10px}
+.metrics[hidden]{display:none!important}
+.product-dialog{width:min(860px,calc(100vw - 28px));
+  max-height:calc(100vh - 28px);
+  overflow:hidden;position:relative;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fafafa;
+  color:var(--ink);
+  box-shadow:0 24px 70px rgba(32,32,36,.2);}
+.product-dialog::backdrop{background:rgba(32,32,36,.46);backdrop-filter:blur(3px)}
+.product-dialog[open]{display:flex;flex-direction:column}
+.product-dialog .close{position:static;flex-shrink:0;width:36px;height:36px;margin:0;
+  border-radius:8px;background:#fafafa;font-size:22px;line-height:1;}
+.product-dialog .close:hover{background:#ededed}
+.product-dialog select{max-width:none;width:100%}
+#toast{position:fixed;right:24px;bottom:24px;z-index:80;background:#242428;color:#fafafa;padding:12px 16px;border-radius:10px;opacity:0;transform:translateY(8px);transition:200ms;pointer-events:none;max-width:min(360px,90vw)}
+#toast.visible{opacity:1;transform:none}
+@media(max-width:980px){.admin-main{padding-left:16px;padding-right:16px}}
+@media(max-width:980px){.metrics{grid-template-columns:1fr}}
+@media(max-width:980px){.form-grid{grid-template-columns:1fr}}
+@media(max-width:980px){.form-grid .full{grid-column:auto}}
+[data-chat-panel][hidden]{display:none!important}
+[data-chat-panel].is-in{animation:chat-pane 200ms ease}
+[data-company][hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes chat-pane{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

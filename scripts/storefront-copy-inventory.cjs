@@ -1,0 +1,8 @@
+'use strict';
+// Diagnostic inventory only. Never rewrites application strings or catalog data.
+const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'../public'),known=require('../public/i18n-data.js').ru,found=new Map();
+const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')&&!['admin.html','login.html'].includes(f));
+const files=new Set(pages);for(const page of pages)for(const m of fs.readFileSync(path.join(root,page),'utf8').matchAll(/<script[^>]+src="\/?([^?"/]+\.js)/g))if(!/^(?:admin|i18n|catalog-seed|excel|product-specs|product-images)/.test(m[1]))files.add(m[1]);
+const add=(value,file)=>{const text=value.replace(/\\n/g,' ').replace(/&(?:nbsp|amp|quot);/g,' ').replace(/\s+/g,' ').trim();if(text.length<3||text.length>1800||known[text]||/[<>{}\\]|https?:|(?:\.[a-z]+)[?#/]|^[:.#[]|;|=>/.test(text)||!/[A-Za-zăâîșțĂÂÎȘȚ]/.test(text)||!/[ăâîșțĂÂÎȘȚ ]/.test(text))return;const set=found.get(text)||new Set();set.add(file);found.set(text,set);};
+for(const file of files){const source=fs.readFileSync(path.join(root,file),'utf8');for(const m of source.matchAll(/>([^<>]+)</g))for(const part of m[1].split(/\$\{[^}]*\}/))add(part,file);if(file.endsWith('.js'))for(const m of source.matchAll(/(['"])((?:\\.|(?!\1)[^\\\r\n]){3,1800}?)\1/g))add(m[2],file);}
+const result=[...found].map(([text,files])=>({text,files:[...files]}));fs.mkdirSync(path.resolve(__dirname,'../output'),{recursive:true});fs.writeFileSync(path.resolve(__dirname,'../output/storefront-copy-inventory.json'),JSON.stringify(result,null,2));console.log(result.length+' candidate display strings; output/storefront-copy-inventory.json');

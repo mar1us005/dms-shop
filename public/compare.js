@@ -1,0 +1,54 @@
+(async()=>{const S=Shop,target=document.getElementById('compare-content');
+if(new URLSearchParams(location.search).get('bundles')==='1'){
+ document.querySelector('main h1').textContent='Compară pachetele';
+ const intro=document.querySelector('main h1+p');if(intro)intro.textContent='Compară produsele incluse, cadourile și prețul actual al pachetelor selectate.';
+ try{
+  const {bundles}=await S.get('/api/bundles');
+  function renderBundles(){window.DMSHeaderSync?.();let ids=[];try{const saved=JSON.parse(localStorage.getItem('dms-compare-bundles')||'[]');if(Array.isArray(saved))ids=saved.filter(id=>typeof id==='string').slice(0,4);}catch{}
+   const list=bundles.filter(b=>ids.includes(b.id));
+   target.innerHTML='<h2>Comparație pachete DMS</h2><p><a href="compare.html">Comparația produselor</a> · <a href="/">Selectează alte pachete</a></p>'+(list.length?'<div class="compare-scroll" tabindex="0" role="region" aria-label="Tabel comparativ pachete"><table class="comparison"><caption class="sr-only">Comparație pachete DMS</caption><thead><tr><th>Caracteristică</th>'+list.map(b=>'<th><a href="bundle.html?id='+encodeURIComponent(b.id)+'">'+S.esc(b.name)+'</a></th>').join('')+'</tr></thead><tbody><tr><th>Produse incluse</th>'+list.map(b=>'<td><ul>'+b.items.filter(i=>!i.gift).map(i=>'<li>'+i.quantity+' × '+S.esc(i.name)+'</li>').join('')+'</ul></td>').join('')+'</tr><tr><th>Cadouri</th>'+list.map(b=>'<td>'+S.esc(b.items.filter(i=>i.gift).map(i=>i.quantity+' × '+i.name).join(', ')||'Fără cadouri')+'</td>').join('')+'</tr><tr><th>Preț pachet</th>'+list.map(b=>'<td>'+S.money(b.totalBani/100)+'</td>').join('')+'</tr><tr><th>Acțiuni</th>'+list.map(b=>'<td><button type="button" data-bundle-remove="'+S.esc(b.id)+'">Elimină</button> <a href="bundle.html?id='+encodeURIComponent(b.id)+'">Vezi pachetul</a></td>').join('')+'</tr></tbody></table></div>':'<p>Nu ai pachete selectate pentru comparare.</p>');
+   target.querySelectorAll('[data-bundle-remove]').forEach(button=>button.onclick=()=>{localStorage.setItem('dms-compare-bundles',JSON.stringify(ids.filter(id=>id!==button.dataset.bundleRemove)));renderBundles();});
+   window.DMSI18n?.prepareOverlay?.(target);
+  }renderBundles();window.addEventListener('storage',renderBundles);
+ }catch(e){target.textContent=e.message;}return;
+}
+try{const saved=JSON.parse(localStorage.getItem('dms-compare-bundles')||'[]');if(Array.isArray(saved)&&saved.some(id=>typeof id==='string')){const link=document.createElement('a');link.href='compare.html?bundles=1';link.textContent='Vezi și comparația pachetelor →';target.before(link);}}catch{}
+let catalog=[],nomenclator={};
+const tr=(k,o)=>String(window.DMSI18n?.t?.(k)||k).replace(/\{(\w+)\}/g,(m,n)=>o?.[n]??m),icon=(n,size)=>window.DMSIcons?.svg(n,size)||'';
+const groupKey=p=>CatalogTemplate.comparisonKey(p);
+const groupName=p=>(nomenclator.subcategories||[]).find(s=>s.id===p.subcategoryId)?.name||S.categories[p.type]||'Produse';
+const continueUrl=p=>'catalog.html'+(p?'?category='+encodeURIComponent(Number.isSafeInteger(p.subcategoryId)?'sub-'+p.subcategoryId:p.type):'');
+function render(){
+ try{
+ const original=S.compareSelection(),selection=CatalogTemplate.hydrateComparison(original,catalog);
+ if(JSON.stringify(selection)!==JSON.stringify(original))localStorage.setItem('demotrade-compare',JSON.stringify(selection));
+ window.DMSHeaderSync?.();
+ const list=selection.map(v=>catalog.find(p=>p.id===v.id)).filter(Boolean);
+ if(list.length<2){target.innerHTML='<div class="compare-empty"><span class="compare-empty-art">'+'<svg class="dms-i" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M8 21h8M4 7h16M6 7l-3 7m3-7 3 7M18 7l-3 7m3-7 3 7"/><path d="M3 14a3 3 0 0 0 6 0H3Zm12 0a3 3 0 0 0 6 0h-6Z"/></svg>'+'</span><h2>Alege cel puțin două produse</h2><p>Compari până la 4 produse din aceeași subcategorie, rând cu rând.</p><ol class="compare-steps"><li><span>1</span><b>Deschide o subcategorie</b><small>de exemplu Procesoare</small></li><li><span>2</span><b>Apasă cântarul de pe card</b><small>la 2–4 produse</small></li><li><span>3</span><b>Vezi diferențele aici</b><small>marcate cu roșu</small></li></ol><div class="compare-empty-actions"><a class="compare-pill" href="'+S.esc(continueUrl(list[0]))+'"><span>'+(list.length?'Continuă selecția în catalog':'Mergi la catalog')+'</span><i aria-hidden="true">'+icon('external',16)+'</i></a>'+(selection.length?'<button type="button" class="compare-text-btn" id="clear-selection">Golește selecția</button>':'<a class="compare-text-btn" href="favorite.html">Vezi favoritele</a>')+'</div></div>';const clear=document.getElementById('clear-selection');if(clear)clear.onclick=()=>{localStorage.removeItem('demotrade-compare');render();};return;}
+ if(list.some(p=>groupKey(p)!==groupKey(list[0]))){
+  const groups=[...new Set(list.map(groupKey))];
+  target.innerHTML='<div class="shop-empty comparison-recovery"><h2>Selecția include subcategorii diferite</h2><p>Produsele salvate au fost păstrate. Alege subcategoria pe care vrei să o compari sau elimină individual produsele.</p><ul>'+list.map(p=>'<li>'+S.esc(p.name)+' · '+S.esc(groupName(p))+' <button type="button" data-remove-legacy="'+p.id+'">Elimină '+S.esc(p.name)+'</button></li>').join('')+'</ul>'+groups.map(key=>'<button type="button" class="button" data-keep-sub="'+S.esc(key)+'">Păstrează '+S.esc(groupName(list.find(p=>groupKey(p)===key)))+'</button>').join(' ')+' <button id="clear-selection" class="filter-clear">Golește selecția</button></div>';
+  target.onclick=e=>{const b=e.target.closest('button');if(!b)return;const next=b.id==='clear-selection'?[]:b.dataset.keepSub?selection.filter(v=>groupKey(v)===b.dataset.keepSub):selection.filter(v=>v.id!==Number(b.dataset.removeLegacy));localStorage.setItem('demotrade-compare',JSON.stringify(next));render();};return;
+ }
+const technical=list.map(p=>S.technical(p,nomenclator,'compare')),specs=technical.map(rows=>new Map(rows.filter(r=>!CatalogTemplate.manufacturerLabel(r[0])))),labels=[...new Set(specs.flatMap(s=>[...s.keys()]))];
+const NA='Necompletat',val=v=>v===NA?'<span class="compare-na" aria-hidden="true">—</span><span class="sr-only">'+S.esc(tr(NA))+'</span>':S.esc(v);
+const big=v=>S.esc(v).replace(/ (MDL|USD)$/,' <small>$1</small>');
+const priceHtml=p=>{if(p.requestPrice)return '<strong>'+S.esc(tr('Solicită preț'))+'</strong>';if(p.b2b)return '<strong>'+big((p.usdCents/100).toFixed(2)+' USD')+'</strong>';const now=S.price(p),was=p.sale!=null&&p.sale<p.price?p.price:0;return (was?'<span class="compare-was"><del>'+S.esc(S.money(was))+'</del><span>−'+S.esc(S.money(was-now))+'</span></span>':'')+'<strong>'+big(S.money(now))+'</strong>';};
+const priceText=p=>p.requestPrice?'Solicită preț':p.b2b?(p.usdCents/100).toFixed(2)+' USD':S.money(S.price(p));
+const brands=list.map((p,i)=>CatalogTemplate.comparisonBrand(p,technical[i]));
+const main=[['Producător',brands],['Preț',list.map(priceText),list.map(priceHtml)],['Disponibilitate',list.map(p=>S.stockLabel(p)),list.map(p=>S.stockBadge(p))]];
+const specRows=labels.map(label=>[label,specs.map(s=>s.get(label)||NA)]);
+const differs=values=>new Set(values.filter(v=>v!==NA)).size>1;
+const diffSpecs=[['Producător',brands],...specRows].filter(([,v])=>differs(v));
+const cols='<colgroup><col class="compare-key-col">'+list.map(()=>'<col>').join('')+'</colgroup>';
+const table=(rows,caption)=>'<div class="compare-scroll" tabindex="0" role="region" aria-label="'+S.esc(tr(caption))+'"><table class="comparison" style="--cmp-n:'+list.length+'">'+cols+'<caption class="sr-only">'+S.esc(tr(caption))+'</caption><thead class="sr-only"><tr><th scope="col">'+S.esc(tr('Caracteristică'))+'</th>'+list.map(p=>'<th scope="col">'+S.esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([key,values,html])=>'<tr class="'+(differs(values)?'different':'')+'"><th scope="row">'+S.esc(tr(key))+'</th>'+values.map((v,i)=>'<td>'+(html?html[i]:val(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const section=(title,rows)=>rows.length?'<details class="compare-section" open><summary><b>'+S.esc(tr(title))+'</b><span>'+rows.length+'</span>'+icon('down',16)+'</summary>'+table(rows,title)+'</details>':'';
+const chips=diffSpecs.slice(0,6).map(([k,v])=>'<span class="compare-chip"><b>'+S.esc(tr(k))+'</b>'+v.map(x=>x===NA?'—':S.esc(x)).join(' / ')+'</span>').join('')+(diffSpecs.length>6?'<span class="compare-chip is-more">+'+(diffSpecs.length-6)+'</span>':'');
+const total=specRows.length+1;
+target.innerHTML='<section class="compare-summary" aria-label="'+S.esc(tr('Ce diferă'))+'"><div><h2>'+S.esc(tr('Ce diferă'))+'</h2><p>'+S.esc(tr(diffSpecs.length===1?'Din {total} caracteristici, una e diferită între produse.':'Din {total} caracteristici, {count} sunt diferite între produse.',{total,count:diffSpecs.length}))+'</p></div><div class="compare-chips">'+(chips||'<span class="compare-chip">'+S.esc(tr('Caracteristicile completate sunt identice.'))+'</span>')+'</div></section>'
+ +'<div class="compare-products" style="--compare-cols:'+list.length+'"><p class="compare-products-key">'+S.esc(groupName(list[0]))+'<small>'+S.esc(tr('{count} din 4 produse',{count:list.length}))+'</small></p>'+list.map(p=>'<article class="compare-product"><a class="compare-product-art" href="product.html?id='+p.id+'" tabindex="-1" aria-hidden="true">'+S.visual(p)+'</a><div class="compare-product-info"><a class="compare-product-name" href="product.html?id='+p.id+'">'+S.esc(p.name)+'</a><div class="compare-product-price">'+priceHtml(p)+'</div></div><div class="compare-product-actions"><button type="button" class="compare-buy" data-buy="'+p.id+'" '+(p.stock?'':'disabled')+' aria-label="'+S.esc(tr(p.stock?'Adaugă în coș: {name}':'Stoc epuizat',{name:p.name}))+'" title="'+S.esc(tr(p.stock?'Adaugă în coș':'Stoc epuizat'))+'">'+icon('cart',20)+'</button><button type="button" class="compare-remove" data-remove-compare="'+p.id+'" aria-label="'+S.esc(tr('Elimină {name}',{name:p.name}))+'" title="'+S.esc(tr('Elimină'))+'">'+icon('x',16)+'</button></div></article>').join('')+'</div>'
+ +section('Preț și disponibilitate',main)+section('Caracteristici',specRows);
+target.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=list.find(p=>p.id===Number(b.dataset.removeCompare||b.dataset.buy));if(!p)return;if(b.dataset.buy){S.add(p);b.classList.remove('is-added');void b.offsetWidth;b.classList.add('is-added');}else{S.compare(p);render();}};
+ }finally{window.DMSI18n?.prepareOverlay?.(target);}
+}
+try{const data=await S.get('/api/products');catalog=data.products;nomenclator=data.nomenclator||{};render();window.addEventListener('storage',render);}catch(e){target.innerHTML='<div class="shop-empty">'+S.esc(e.message)+' <a href="catalog.html">Înapoi la catalog</a></div>';}})().finally(()=>window.DMSI18n?.pageReady());

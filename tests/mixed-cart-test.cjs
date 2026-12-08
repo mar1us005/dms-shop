@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {spawn}=require('node:child_process'),{once}=require('node:events');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dms-mixed-cart-')),base='http://127.0.0.1:3134';
+const server=spawn(process.execPath,['server.cjs'],{cwd:path.resolve(__dirname,'..'),windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,PORT:'3134',DEMOTRADE_HOST:'127.0.0.1',DEMOTRADE_DB:path.join(dir,'test.sqlite')}});
+let cookie='';
+async function call(route,method='GET',data,key=crypto.randomUUID()){const r=await fetch(base+route,{method,headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json','Idempotency-Key':key},...(data?{body:JSON.stringify(data)}:{})});return{status:r.status,data:await r.json(),headers:r.headers};}
+async function ok(route,method='GET',data,key){const r=await call(route,method,data,key);assert.ok(r.status>=200&&r.status<300,route+' '+JSON.stringify(r.data));return r.data;}
+(async()=>{try{
+ await once(server.stdout,'data');const auth=await call('/api/auth/setup','POST',{username:'mixed.test',password:'Mixed-test-only-12345'});cookie=auth.headers.get('set-cookie').split(';')[0];
+ let state=await ok('/api/admin/state');for(const p of state.products.filter(p=>[1,2,11].includes(p.id))){p.price=1000;p.sale=null;p.costOwn=50;p.stockOwn=20;p.stockAccent=0;p.stock=20;p.published=true;}await ok('/api/admin/state','PUT',state);
+ const make=gift=>ok('/api/admin/bundles','PUT',{name:'Pachet test '+gift,enabled:true,revision:0,priceBani:80000,parts:[{productId:1,quantity:1,gift:false},{productId:gift,quantity:1,gift:true}]});await make(2);await make(11);
+ const offers=(await ok('/api/bundles')).bundles;const ref=(b,quantity)=>({id:b.id,revision:b.revision,totalBani:b.totalBani,quantity});
+ const payload={customer:{type:'fizica',name:'Client QA',phone:'060123456',email:'qa@example.test'},payment:'la_primire',delivery:'ridicare',items:[{id:1,quantity:1,unitBani:100000}],bundles:[ref(offers[0],2),ref(offers[1],1)]};
+ assert.equal((await call('/api/orders','POST',{...payload,items:[{id:1,quantity:18,unitBani:100000}]})).status,400,'combined stock rejects overlap');
+ assert.equal((await call('/api/orders','POST',{...payload,bundles:[{...payload.bundles[0],totalBani:1}]})).status,400,'forged price');
+ assert.equal((await call('/api/orders','POST',{...payload,bundles:[{...payload.bundles[0],revision:0}]})).status,400,'stale revision');
+ assert.equal((await call('/api/orders','POST',{...payload,bundles:[payload.bundles[0],payload.bundles[0]]})).status,400,'duplicate bundle');
+ assert.equal((await call('/api/orders','POST',{...payload,bundles:[{...payload.bundles[0],quantity:1.5}]})).status,400,'fractional quantity');
+ const key=crypto.randomUUID(),placed=await ok('/api/orders','POST',payload,key);assert.equal(placed.total,3400);assert.equal((await call('/api/orders','POST',payload,key)).status,200);
+ let order=(await ok('/api/admin/orders')).orders.find(o=>o.id===placed.id);assert.equal(order.cartLines.length,3);assert.equal(order.items.length,3);assert.equal(order.items.find(i=>i.id===1).quantity,4);assert.equal(order.items.find(i=>i.id===2).quantity,2);assert.equal(order.items.find(i=>i.id===2).lineTotalBani,0);
+ await ok('/api/admin/orders/'+placed.id,'PATCH',{status:'finalizat',expectedStatus:'nou'});await ok('/api/admin/orders/'+placed.id,'PATCH',{status:'finalizat',expectedStatus:'finalizat'});
+ const inventory=(await ok('/api/admin/inventory')).products;assert.equal(inventory.find(p=>p.id===1).available,16);assert.equal(inventory.find(p=>p.id===2).available,18);assert.equal(inventory.find(p=>p.id===11).available,19);
+ const only=await ok('/api/orders','POST',{...payload,items:[],bundles:[ref(offers[0],1)]});assert.equal(only.total,800,'bundle-only checkout');
+ let content=await ok('/api/admin/site-content');await ok('/api/admin/site-content','PUT',{...content,store:{...content.storeDefaults,vatStatus:'not-registered'}});
+ const partner=await ok('/api/admin/partners/save','POST',{revision:0,name:'Dealer QA',contact:'qa@example.test',active:true});
+ const rule={code:'MIX3',partnerId:partner.id,revision:0,active:true,discountBps:300,floorBps:500,start:new Date(Date.now()-60000).toISOString(),end:new Date(Date.now()+86400000).toISOString(),maxUses:0,perCustomer:0,rewardMode:'margin',rewardBps:1000,holdDays:14,productIds:[],excludedIds:[],categoryIds:[],allowBundles:true,stack:true,maxDiscountBani:5000};await ok('/api/admin/partners/code','POST',rule);
+ for(const id of [1,2,11])await ok('/api/admin/partners/cost','POST',{productId:id,source:'own',netCostBani:5000});
+ const q=await ok('/api/promo/quote','POST',{...payload,code:'MIX3'});assert.equal(q.discountBani,5000,'one cap for whole mixed cart');assert.equal(q.cartLines.length,3);assert.equal(q.totalBani,335000);assert.ok(!JSON.stringify(q).includes('netCost'),'no private costs');
+ const promo=await ok('/api/orders','POST',{...payload,promoCode:q.code,promoQuoteId:q.quoteId});assert.equal(promo.total,3350);order=(await ok('/api/admin/orders')).orders.find(o=>o.id===promo.id);assert.equal(order.cartLines.reduce((s,l)=>s+l.lineTotalBani,0),335000);assert.equal(order.items.reduce((s,l)=>s+l.lineTotalBani,0),335000);
+ const sales=(await ok('/api/admin/partners')).sales;assert.ok(sales.find(s=>s.orderId===promo.id).estimatedRewardBani>0);
+ const beforeReward=sales.find(s=>s.orderId===promo.id).estimatedRewardBani;
+ await ok('/api/admin/partners/settle','POST',{orderId:promo.id,kind:'payment',amountBani:335000,note:'Test izolat',requestKey:crypto.randomUUID()});
+ await ok('/api/admin/partners/settle','POST',{orderId:promo.id,kind:'refund',items:[{id:1,quantity:1}],note:'Retur test izolat',requestKey:crypto.randomUUID()});
+ const refunded=(await ok('/api/admin/partners')).sales.find(s=>s.orderId===promo.id);assert.ok(refunded.estimatedRewardBani<beforeReward,'mixed refund reduces reward');assert.equal(refunded.refundBani,83750);
+ await ok('/api/admin/partners/code','POST',{...rule,revision:1,allowBundles:false});const noBundleDiscount=await ok('/api/promo/quote','POST',{...payload,code:'MIX3'});assert.equal(noBundleDiscount.discountBani,3000,'bundle exclusion keeps eligible standalone discount');
+ assert.equal((await call('/api/orders','POST',{...payload,promoCode:q.code,promoQuoteId:q.quoteId})).status,400,'changed promo rules invalidate quote');
+ const customerEdit=await ok('/api/orders','POST',payload);
+ await ok('/api/admin/orders/'+customerEdit.id,'PUT',{customer:{...payload.customer,name:'Client actualizat'},payment:'la_primire',items:[]});
+ const edited=(await ok('/api/admin/orders')).orders.find(o=>o.id===customerEdit.id);assert.equal(edited.total,3400);assert.equal(edited.cartLines.length,3,'admin edit preserves bundle price and grouping');
+ const config=await ok('/api/admin/business');await ok('/api/admin/business','PUT',{...config,bundles:false});assert.equal((await call('/api/orders','POST',payload)).status,400,'disabled module blocks mixed orders');
+ const asset=await fetch(base+'/assets/fonts/inter-variable.woff2');assert.equal(asset.status,200);assert.match(asset.headers.get('content-type'),/font\/woff2/);
+ console.log('PASS mixed cart: quantities, shared SKU stock, gifts, exact total, stale/forged prices, idempotency, finalization, bundle-only, shared promo cap, dealer attribution, disabled bundles, optimized font MIME.');
+}finally{const done=once(server,'exit');server.kill();await done;}})().catch(e=>{console.error(e);process.exitCode=1;});

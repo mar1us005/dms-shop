@@ -1,0 +1,14 @@
+/* Shared, display-only translator for server first paint and browser updates. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.DMSLanguageCore=factory();})(typeof window==='object'?window:globalThis,function(){
+ 'use strict';
+ return function createTranslator(lang,data,payload={}){
+  let translations={},sources={},sourceIndex=new Map(),patterns=[],caseIndex=new Map();
+  const normalize=s=>String(s??'').replace(/\s+/g,' ').trim(),escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const format=(s,p={})=>String(s).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(p,k)?(k==='parts'?String(p[k]).split(', ').map(part=>t(part)).join(', '):String(p[k])):m);
+  function update(payload={}){translations=payload.translations||{};sources=payload.sources||{};sourceIndex=new Map(Object.entries(sources).map(([key,source])=>[normalize(source),key]));const keys=Object.keys({...data.ru,...Object.fromEntries(Object.keys(translations).filter(k=>k.startsWith('ui:')).map(k=>[k.slice(3),'']))});caseIndex=new Map(keys.map(key=>[key.toLocaleLowerCase(),key]));patterns=keys.filter(s=>/\{\w+\}/.test(s)).map(source=>{const names=[];let at=0,re='^';for(const m of source.matchAll(/\{(\w+)\}/g)){re+=escape(source.slice(at,m.index))+(['count','shown','total','quantity','year'].includes(m[1])?'([0-9][0-9 .,\\u00a0]*)':'(.+?)');names.push(m[1]);at=m.index+m[0].length;}return {source,names,re:new RegExp(re+escape(source.slice(at))+'$')};}).sort((a,b)=>b.source.length-a.source.length);}
+  const direct=source=>{const key=caseIndex.get(source.toLocaleLowerCase());return translations['ui:'+source]?.[lang]||translations[sourceIndex.get(source)]?.[lang]||translations['ui:'+key]?.[lang]||(lang==='ru'?(data.ru[source]||data.ru[key]):null);};
+  function t(value,params){const source=String(value??''),key=normalize(source);if((!/[A-Za-zăâîșțĂÂÎȘȚ]/.test(key)&&!sourceIndex.has(key))||(lang==='ro'&&!Object.keys(translations).length))return format(source,params);const exact=direct(source)||direct(key);if(exact)return format(exact,params);for(const pattern of patterns){if(pattern.source==='{count} {name}'&&source.includes(' · '))continue;const match=key.match(pattern.re);if(match){const target=direct(pattern.source);if(target)return format(target,Object.fromEntries(pattern.names.map((name,i)=>[name,name==='query'||name==='name'&&/^(Bine ai revenit|Contul tău|Autentificat)/.test(pattern.source)?match[i+1]:t(match[i+1])])));}}if(source.includes(' · '))return source.split(' · ').map(part=>t(part)).join(' · ');return format(source,params);}
+  const entity=(type,id,field,source)=>translations[type+':'+id+':'+field]?.[lang]||t(source||''),group=source=>translations['groups:'+source]?.[lang]||t(source||'');
+  update(payload);return {t,entity,group,update};
+ };
+});

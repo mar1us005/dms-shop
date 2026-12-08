@@ -1,0 +1,30 @@
+# Local runtime, dependencies and private application data
+.runtime/
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+!.env.google.example
+.wrangler/
+.dev.vars
+.dev.vars.*
+cloudflare/generated/
+
+# Generated logs, browser profiles and test artifacts
+*.log
+artifacts/
+tests/artifacts/
+.browser-check/
+.*-check.html
+lan-setup-result.txt
+coverage/
+output/
+outputs/
+tmp/
+.playwright-cli/
+.tmp-*
+
+# Operating system files
+Thumbs.db
+.DS_Store
