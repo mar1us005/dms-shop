@@ -21,6 +21,7 @@ Site web/
 ├── src/                  BACKEND Node.js (CommonJS, fără Express)
 ├── public/               FRONTEND servit prin HTTP (pagini, JS, CSS, imagini)
 ├── tests/                Teste automate (*-test.cjs) și scenarii browser
+├── qa/                   Teste QA: Selenium (interfață), Postman/Newman (API), JMeter (încărcare)
 ├── scripts/              Verificări, întreținere, importuri, exporturi de design
 ├── docs/                 Documentație curentă
 ├── cloudflare/           Versiunea online separată (Worker + Durable Object)

@@ -33,7 +33,9 @@ class Page:
         return self.driver.find_element(By.ID, "cart-count").text
 
     def wait_cart_count(self, value):
-        self.wait_text("#cart-count", str(value))
+        # an empty cart hides the badge number, so 0 may show as an empty text
+        accepted = {str(value), ""} if value == 0 else {str(value)}
+        self.wait.until(lambda d: d.find_element(By.ID, "cart-count").text.strip() in accepted)
 
 
 class CatalogPage(Page):
