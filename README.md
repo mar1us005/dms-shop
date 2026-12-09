@@ -67,6 +67,9 @@ npm run check   # sintaxă, importuri, resurse servite, HTML/CSS, documentație
 npm test        # testele automate
 ```
 
+În plus, `qa/` conține teste de interfață (Selenium), de API (Postman/Newman) și de încărcare (JMeter), rulate
+automat în GitHub Actions. Detalii în [qa/README.md](qa/README.md).
+
 Testele care verifică imaginile, fonturile și bibliotecile externe sunt sărite automat, pentru că aceste fișiere nu
 fac parte din copia demonstrativă.
 
@@ -81,6 +84,7 @@ instrumentelor AI (Claude Code, Cursor, Codex), am verificat și corectat codul 
 **English summary:** DMS Shop is a framework-free IT e-commerce store with a Node.js + SQLite backend: catalog with
 configurable spec filters, PC configurator with compatibility checks, B2B accounts and partner platform,
 RO/RU localization, competitor price monitoring, admin panel with PDF order documents, and a Cloudflare Workers
-deployment variant. Sanitized showcase copy: company data, database, images and private configs were removed.
+deployment variant. QA suite: Selenium UI tests, Postman/Newman API tests and a JMeter load test, all in CI.
+Sanitized showcase copy: company data, database, images and private configs were removed.
 
 Autor: **Dicusară Marius**

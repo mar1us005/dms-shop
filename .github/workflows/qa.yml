@@ -1,0 +1,107 @@
+name: QA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SHOP_URL: http://127.0.0.1:3000
+
+jobs:
+  unit:
+    name: teste automate ale serverului
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+
+  api:
+    name: API (Postman / Newman)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: pornește magazinul
+        run: |
+          mkdir -p qa/artifacts
+          PORT=3000 node server.cjs > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS "$SHOP_URL/api/products" > /dev/null && exit 0; sleep 1; done
+          cat server.log; exit 1
+      - run: npx --yes newman@6 run qa/api/dms-shop.postman_collection.json --env-var "baseUrl=$SHOP_URL" --reporters cli,junit --reporter-junit-export qa/artifacts/api-junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-report
+          path: qa/artifacts/
+
+  ui:
+    name: interfață (Selenium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci && pip install -r qa/requirements.txt
+      - name: pornește magazinul
+        run: |
+          mkdir -p qa/artifacts
+          PORT=3000 node server.cjs > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS "$SHOP_URL/api/products" > /dev/null && exit 0; sleep 1; done
+          cat server.log; exit 1
+      - run: python -m unittest discover -s qa/ui -v
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: qa/artifacts/
+
+  load:
+    name: încărcare (JMeter)
+    runs-on: ubuntu-latest
+    env:
+      JMETER_VERSION: "5.6.3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: apache-jmeter-${{ env.JMETER_VERSION }}
+          key: jmeter-${{ env.JMETER_VERSION }}
+      - name: JMeter
+        run: |
+          [ -d "apache-jmeter-$JMETER_VERSION" ] || curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$JMETER_VERSION.tgz" | tar xz
+      - run: npm ci
+      - name: pornește magazinul
+        run: |
+          mkdir -p qa/artifacts
+          PORT=3000 node server.cjs > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS "$SHOP_URL/api/products" > /dev/null && exit 0; sleep 1; done
+          cat server.log; exit 1
+      - name: 20 de clienți simultani, 60 de secunde
+        run: |
+          "apache-jmeter-$JMETER_VERSION/bin/jmeter" -n -t qa/load/shop-load.jmx -Jusers=20 -Jramp=10 -Jduration=60 \
+            -l qa/artifacts/load.jtl -e -o qa/artifacts/load-report
+      - run: python3 qa/load/check_results.py qa/artifacts/load.jtl --p95 500
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-report
+          path: qa/artifacts/
